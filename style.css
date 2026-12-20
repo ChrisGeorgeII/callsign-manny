@@ -63,6 +63,7 @@ html, body {
   pointer-events: none;
   transition: opacity 0.2s ease;
   z-index: 10;
+  touch-action: pan-y;
 }
 
 .overlay.active {
@@ -834,36 +835,65 @@ h2 {
   }
 }
 
-/* Extra-compact phone landscape (e.g., 360-430px tall) */
-@media (max-height: 460px) {
+/* Extra-compact phone landscape (e.g., 280-460px tall inside mobile browser) */
+@media (max-height: 480px) {
+  .overlay {
+    padding: 4px 8px;
+  }
   .briefing-panel .eyebrow {
     display: none;
   }
   .briefing-panel {
-    padding: 7px 12px;
+    padding: 6px 10px;
   }
   .briefing-header {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     padding-bottom: 4px;
   }
   h1 {
-    font-size: 17px;
+    font-size: 16px;
+    letter-spacing: 2.5px;
   }
   .section-block {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
+  }
+  .section-label {
+    font-size: 8.5px;
+    margin-bottom: 3px;
   }
   .jet-card {
-    padding: 5px 7px;
+    padding: 4px 7px;
+  }
+  .jet-name {
+    font-size: 11px;
+  }
+  .jet-role {
+    font-size: 8px;
+  }
+  .stat-list {
+    gap: 2px;
+  }
+  .stat-row {
+    font-size: 8px;
   }
   .options-row {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
+    gap: 6px 10px;
   }
   .options-row .section-label {
     display: none;
   }
+  .pill-btn {
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+  .toggle-chip {
+    padding: 3px 6px;
+    font-size: 9px;
+  }
   .primary-btn,
   .secondary-btn {
-    padding: 6px 18px;
+    padding: 5px 18px;
     font-size: 11px;
   }
 }
