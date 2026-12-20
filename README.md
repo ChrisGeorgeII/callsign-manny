@@ -5,7 +5,6 @@
 [![Play Live](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-39ff14?style=for-the-badge)](https://chrisgeorgeii.github.io/callsign-many/)
 ![WebGL](https://img.shields.io/badge/WebGL-1.0-38e8ff?style=for-the-badge)
 ![Zero Dependencies](https://img.shields.io/badge/Build-Zero%20Dependencies-ffb000?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-e6f2ec?style=for-the-badge)
 
 > **Play now:** https://chrisgeorgeii.github.io/callsign-many/
 
@@ -84,11 +83,4 @@ callsign-many/
 │   ├── hud.js        # 2D Canvas tactical HUD, radar, lead pipper, lock & cockpit overlay
 │   ├── touch.js      # Multi-touch virtual flight stick & combat button controller
 │   └── game.js       # Main loop, wave spawner, collisions, missiles & camera modes
-└── LICENSE           # MIT License
 ```
-
----
-
-## License
-
-Released under the [MIT License](LICENSE).
