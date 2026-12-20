@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CALLSIGN: MANY">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#070d14">
+  <title>CALLSIGN: MANY — 3D Tactical Jet Combat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="hud-canvas"></canvas>
+
+    <!-- ON-SCREEN TOUCH CONTROLLER (Phone / Tablet / Optional Desktop Test) -->
+    <div id="touch-controls" class="touch-controls" aria-label="Touch Flight Controls">
+      <button type="button" id="touch-btn-pause" class="touch-pause-btn" aria-label="Pause">II</button>
+
+      <div id="touch-stick-zone" class="touch-stick-zone">
+        <div id="touch-stick-base" class="touch-stick-base">
+          <div class="touch-stick-cross"></div>
+          <div id="touch-stick-knob" class="touch-stick-knob"></div>
+        </div>
+      </div>
+
+      <div id="touch-actions" class="touch-actions">
+        <div class="touch-col-speed">
+          <button type="button" id="touch-btn-ab" class="touch-btn touch-btn-sm touch-ab">
+            <span class="t-main">AB</span>
+            <span class="t-sub">BOOST</span>
+          </button>
+          <button type="button" id="touch-btn-brk" class="touch-btn touch-btn-sm touch-brk">
+            <span class="t-main">BRK</span>
+            <span class="t-sub">SLOW</span>
+          </button>
+        </div>
+
+        <div class="touch-col-weapons">
+          <div class="touch-row-aux">
+            <button type="button" id="touch-btn-flare" class="touch-btn touch-btn-md touch-flare">
+              <span class="t-main">FLARE</span>
+              <span id="touch-flare-sub" class="t-sub">RDY</span>
+            </button>
+            <button type="button" id="touch-btn-missile" class="touch-btn touch-btn-md touch-msl">
+              <span class="t-main">MSL</span>
+              <span id="touch-msl-sub" class="t-sub">5x</span>
+            </button>
+          </div>
+          <button type="button" id="touch-btn-fire" class="touch-btn touch-btn-fire">
+            <span class="t-main">FIRE</span>
+            <span class="t-sub">VULCAN</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HANGAR / MISSION BRIEFING SCREEN -->
+    <div id="menu-overlay" class="overlay active">
+      <div class="briefing-panel">
+        <header class="briefing-header">
+          <div class="title-block">
+            <div class="eyebrow">TACTICAL AIR COMBAT SIMULATOR // SECTOR 07</div>
+            <h1>CALLSIGN: MANY</h1>
+          </div>
+          <div class="highscore-badge">
+            <span class="label">BEST SORTIE</span>
+            <span id="menu-highscore" class="value">000000</span>
+          </div>
+        </header>
+
+        <section class="section-block">
+          <div class="section-label">1. SELECT AIRCRAFT</div>
+          <div id="aircraft-grid" class="aircraft-grid">
+            <button type="button" class="jet-card selected" data-jet="f22">
+              <div class="jet-card-top">
+                <span class="jet-name">F-22 RAPTOR</span>
+                <span class="jet-role">STEALTH DOMINANCE</span>
+              </div>
+              <p class="jet-desc">Balanced air-superiority fighter. Stealth coating slows enemy missile locks.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:86%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:88%"></i></div></div>
+                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:85%"></i></div></div>
+                <div class="stat-row"><span>MISSILES</span><span class="stat-val">5x AIM-9</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card" data-jet="f15ex">
+              <div class="jet-card-top">
+                <span class="jet-name">F-15EX EAGLE II</span>
+                <span class="jet-role">HEAVY STRIKE</span>
+              </div>
+              <p class="jet-desc">High-speed missile truck with blistering afterburner and heavy cannon punch.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:98%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:74%"></i></div></div>
+                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:95%"></i></div></div>
+                <div class="stat-row"><span>MISSILES</span><span class="stat-val">6x AIM-9</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card" data-jet="mig29">
+              <div class="jet-card-top">
+                <span class="jet-name">MiG-29 FULCRUM</span>
+                <span class="jet-role">AGILE DOGFIGHTER</span>
+              </div>
+              <p class="jet-desc">Razor-sharp turn rate, snappy barrel rolls, and fast-cycling decoy flares.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:88%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:98%"></i></div></div>
+                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:72%"></i></div></div>
+                <div class="stat-row"><span>MISSILES</span><span class="stat-val">4x R-73</span></div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <section class="options-row">
+          <div class="difficulty-group">
+            <div class="section-label">2. DIFFICULTY</div>
+            <div class="pill-group" id="difficulty-group">
+              <button type="button" class="pill-btn" data-diff="rookie">ROOKIE</button>
+              <button type="button" class="pill-btn selected" data-diff="veteran">VETERAN</button>
+              <button type="button" class="pill-btn" data-diff="ace">ACE</button>
+            </div>
+          </div>
+
+          <div class="toggles-group">
+            <div class="section-label">3. FLIGHT SYSTEMS</div>
+            <div class="toggle-strip">
+              <label class="toggle-chip">
+                <input type="checkbox" id="opt-invert-y">
+                <span>INVERT Y</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="opt-mouse-aim" checked>
+                <span>MOUSE AIM</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="opt-sound" checked>
+                <span>AUDIO ON</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="opt-touch">
+                <span>TOUCH PAD</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="controls-strip">
+          <span><kbd>W/S</kbd> or <kbd>Mouse</kbd> Pitch</span>
+          <span><kbd>A/D</kbd> or <kbd>Mouse</kbd> Bank Turn</span>
+          <span><kbd>SHIFT</kbd> / <kbd>MB5</kbd> Afterburner</span>
+          <span><kbd>C</kbd> / <kbd>MB4</kbd> Airbrake</span>
+          <span><kbd>SPACE</kbd> / <kbd>LMB</kbd> Vulcan</span>
+          <span><kbd>E</kbd> / <kbd>RMB</kbd> Missile</span>
+          <span><kbd>F</kbd> / <kbd>MMB</kbd> Flares</span>
+          <span><kbd>ESC</kbd> Pause</span>
+        </section>
+
+        <footer class="briefing-footer">
+          <button type="button" id="btn-launch" class="primary-btn">LAUNCH SORTIE</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pause-overlay" class="overlay">
+      <div class="modal-panel">
+        <div class="eyebrow">SORTIE PAUSED</div>
+        <h2>FLIGHT DECK STANDBY</h2>
+        <div class="toggle-strip centered">
+          <label class="toggle-chip">
+            <input type="checkbox" id="pause-invert-y">
+            <span>INVERT Y</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pause-mouse-aim" checked>
+            <span>MOUSE AIM</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pause-sound" checked>
+            <span>AUDIO ON</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pause-touch">
+            <span>TOUCH PAD</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-resume" class="primary-btn">RESUME SORTIE</button>
+          <button type="button" id="btn-hangar" class="secondary-btn">RETURN TO HANGAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER / DEBRIEF OVERLAY -->
+    <div id="gameover-overlay" class="overlay">
+      <div class="modal-panel">
+        <div class="eyebrow danger">AIRCRAFT LOST // EJECTION CONFIRMED</div>
+        <h2>AFTER-ACTION DEBRIEF</h2>
+        <div class="debrief-grid">
+          <div class="debrief-stat">
+            <span class="label">AIRCRAFT</span>
+            <span id="debrief-jet" class="value">F-22 RAPTOR</span>
+          </div>
+          <div class="debrief-stat">
+            <span class="label">WAVE REACHED</span>
+            <span id="debrief-wave" class="value">1</span>
+          </div>
+          <div class="debrief-stat">
+            <span class="label">BANDITS SPLASHED</span>
+            <span id="debrief-kills" class="value">0</span>
+          </div>
+          <div class="debrief-stat">
+            <span class="label">FINAL SCORE</span>
+            <span id="debrief-score" class="value accent">0</span>
+          </div>
+        </div>
+        <div id="new-record-banner" class="record-banner hidden">NEW HIGH SCORE RECORD!</div>
+        <div class="modal-actions">
+          <button type="button" id="btn-retry" class="primary-btn">FLY AGAIN</button>
+          <button type="button" id="btn-change-jet" class="secondary-btn">CHANGE JET</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-build classic script loading for offline file:// compatibility -->
+  <script src="js/math.js"></script>
+  <script src="js/meshes.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
