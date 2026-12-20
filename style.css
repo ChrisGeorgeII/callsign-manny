@@ -452,27 +452,38 @@ h2 {
   visibility: visible;
 }
 
-/* Top Pause Button for touch devices without Esc key */
+/* Top Pause & Camera Buttons for touch devices */
+.touch-cam-btn,
 .touch-pause-btn {
   position: absolute;
   top: calc(14px + env(safe-area-inset-top, 0px));
   left: 50%;
-  transform: translateX(clamp(76px, 14vw, 155px));
-  width: clamp(34px, 5.2vw, 44px);
+  width: clamp(38px, 5.8vw, 48px);
   height: clamp(28px, 4.4vw, 36px);
   background: rgba(6, 16, 24, 0.72);
   border: 1.5px solid rgba(57, 255, 20, 0.65);
   color: var(--hud-green);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: bold;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   border-radius: 6px;
   pointer-events: auto;
   touch-action: none;
   cursor: pointer;
 }
 
+.touch-cam-btn {
+  transform: translateX(calc(-100% - clamp(76px, 14vw, 155px)));
+  border-color: rgba(56, 232, 255, 0.72);
+  color: var(--hud-cyan);
+}
+
+.touch-pause-btn {
+  transform: translateX(clamp(76px, 14vw, 155px));
+}
+
+.touch-cam-btn.pressed,
 .touch-pause-btn.pressed {
   background: rgba(57, 255, 20, 0.28);
   color: #fff;

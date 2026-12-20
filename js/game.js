@@ -34,7 +34,8 @@
       invertY: false,
       mouseAim: !isTouchDevice,
       sound: true,
-      touchControls: !!isTouchDevice
+      touchControls: !!isTouchDevice,
+      firstPerson: false
     };
 
     this.highScore = this._loadHighScore();
@@ -209,6 +210,7 @@
       self.hud.setTouchMode(v);
       self.touch.setEnabled(v);
     });
+    bindToggle('opt-first-person', 'pause-first-person', 'firstPerson');
 
     document.getElementById('btn-launch').addEventListener('click', function () {
       self.startSortie();
@@ -250,6 +252,9 @@
       }
       if (code === 'KeyF' && self.mode === 'PLAYING') {
         self.deployFlares();
+      }
+      if (code === 'KeyV' && self.mode === 'PLAYING') {
+        self.toggleCamera();
       }
     });
 
@@ -353,6 +358,18 @@
     if (paused) {
       this.sound.updateEngine(false, 0, false, 0);
     }
+  };
+
+  Game.prototype.toggleCamera = function () {
+    this.options.firstPerson = !this.options.firstPerson;
+    var mEl = document.getElementById('opt-first-person');
+    var pEl = document.getElementById('pause-first-person');
+    if (mEl) mEl.checked = this.options.firstPerson;
+    if (pEl) pEl.checked = this.options.firstPerson;
+    this.hud.showRadio(
+      this.options.firstPerson ? 'VIEW: FIRST-PERSON COCKPIT' : 'VIEW: THIRD-PERSON CHASE',
+      1.6
+    );
   };
 
   Game.prototype.returnToMenu = function () {
@@ -944,6 +961,18 @@
       fov = 58;
       this.camPos = desiredPos;
       this.camTarget = desiredTarget;
+    } else if (this.options.firstPerson) {
+      // First-person cockpit camera locked cleanly to jet nose
+      desiredPos = Vec3.add(
+        p.pos,
+        Vec3.add(Vec3.scale(basis.forward, 2.4), Vec3.scale(basis.up, 1.15))
+      );
+      desiredTarget = Vec3.add(desiredPos, Vec3.scale(basis.forward, 120));
+      this.camPos = desiredPos;
+      this.camTarget = desiredTarget;
+      if (this.camPos[1] < 4) this.camPos[1] = 4;
+      camUp = Vec3.normalize(Vec3.lerp([0, 1, 0], basis.up, 0.85));
+      fov = p.boosting ? 80 : (p.braking ? 64 : 70);
     } else {
       var camDist = p.boosting ? 25.5 : 22.0;
       desiredPos = Vec3.add(
@@ -992,8 +1021,8 @@
       r.drawMesh('cloud', Mat4.translationScale(c.pos, c.scale));
     }
 
-    // 4. Player Aircraft
-    if (p.alive) {
+    // 4. Player Aircraft (hidden in first-person cockpit view)
+    if (p.alive && !(this.options.firstPerson && this.mode !== 'MENU')) {
       r.drawMesh(p.spec.id, Mat4.fromPose(p.pos, p.yaw, p.pitch, p.roll, 1.0));
     }
 

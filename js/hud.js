@@ -110,6 +110,22 @@
       ctx.fillRect(0, 0, w, h);
     }
 
+    // Incoming missile visual edge strobe (playable with sound muted)
+    if (state.incomingMissile) {
+      var mPulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.018);
+      var edge = 10 * this.scale;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 40, 32, ' + (0.28 + mPulse * 0.52).toFixed(3) + ')';
+      ctx.lineWidth = edge;
+      ctx.strokeRect(edge * 0.5, edge * 0.5, w - edge, h - edge);
+      ctx.restore();
+    }
+
+    // First-person fighter cockpit frame silhouette
+    if (state.options && state.options.firstPerson) {
+      this._drawCockpitFrame(ctx, w, h);
+    }
+
     ctx.font = this._font(12, false);
     ctx.textBaseline = 'middle';
 
@@ -139,6 +155,53 @@
 
     // 9. Radio Comms & Cockpit Warnings
     this._drawWarningsAndRadio(ctx, w, h, state);
+
+    ctx.restore();
+  };
+
+  HUD.prototype._drawCockpitFrame = function (ctx, w, h) {
+    var s = this.scale;
+    var cx = w * 0.5;
+    ctx.save();
+
+    // Subtle upper canopy arch + side struts
+    ctx.strokeStyle = 'rgba(10, 16, 22, 0.72)';
+    ctx.lineWidth = 10 * s;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, h);
+    ctx.quadraticCurveTo(w * 0.14, h * 0.06, cx, h * 0.015);
+    ctx.quadraticCurveTo(w * 0.86, h * 0.06, w * 0.92, h);
+    ctx.stroke();
+
+    // Inner metallic rim highlight on canopy bow
+    ctx.strokeStyle = 'rgba(85, 115, 125, 0.25)';
+    ctx.lineWidth = 2 * s;
+    ctx.stroke();
+
+    // HUD combiner glass subtle green side brackets
+    var gx = Math.min(w * 0.24, 210 * s);
+    ctx.strokeStyle = 'rgba(57, 255, 20, 0.16)';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx - gx, h * 0.26);
+    ctx.lineTo(cx - gx - 12 * s, h * 0.30);
+    ctx.lineTo(cx - gx - 12 * s, h * 0.70);
+    ctx.lineTo(cx - gx, h * 0.74);
+    ctx.moveTo(cx + gx, h * 0.26);
+    ctx.lineTo(cx + gx + 12 * s, h * 0.30);
+    ctx.lineTo(cx + gx + 12 * s, h * 0.70);
+    ctx.lineTo(cx + gx, h * 0.74);
+    ctx.stroke();
+
+    // Sleek dark glare-shield along very bottom edge
+    ctx.fillStyle = 'rgba(7, 12, 17, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(w * 0.18, h - 18 * s);
+    ctx.lineTo(w * 0.82, h - 18 * s);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.restore();
   };
@@ -234,6 +297,46 @@
       ctx.moveTo(cx - hmOut, cy + hmOut); ctx.lineTo(cx - hmIn, cy + hmIn);
       ctx.moveTo(cx + hmOut, cy + hmOut); ctx.lineTo(cx + hmIn, cy + hmIn);
       this._strokeOutlined(ctx, '#ffbe2e', 3.0 * s);
+    }
+
+    // Visual Missile Lock-On Indicator around center boresight (no audio needed!)
+    var player = state.player;
+    if (player && player.lockTarget && player.lockProgress > 0.05) {
+      var prog = Math.min(1, player.lockProgress);
+      var isLocked = prog >= 1.0;
+      var hasMsl = player.missiles > 0;
+      var pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.016);
+      var ringR = (30 + (isLocked ? pulse * 3 : 0)) * s;
+
+      // Radial lock progress arc around reticle
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * prog);
+      this._strokeOutlined(
+        ctx,
+        isLocked ? (hasMsl ? '#ff2d20' : '#ffb000') : '#ffb800',
+        (isLocked ? 3.2 : 2.6) * s
+      );
+
+      // Clear status badge directly under the boresight
+      var lockMsg = isLocked
+        ? (hasMsl ? '● MISSILE LOCKED — FIRE! ●' : 'LOCKED — RELOADING MSL')
+        : ('LOCKING ' + Math.round(prog * 100) + '%');
+      ctx.font = this._font(isLocked ? 12 : 10, true);
+      var lw = ctx.measureText(lockMsg).width + 16 * s;
+      var lh = (isLocked ? 22 : 17) * s;
+      var ly = cy + ringR + 20 * s;
+
+      ctx.fillStyle = isLocked
+        ? (hasMsl ? ('rgba(175, 16, 16, ' + (0.72 + pulse * 0.22).toFixed(3) + ')') : 'rgba(55, 36, 4, 0.84)')
+        : 'rgba(6, 14, 22, 0.80)';
+      ctx.fillRect(cx - lw * 0.5, ly - lh * 0.5, lw, lh);
+      ctx.strokeStyle = isLocked ? (hasMsl ? '#ff5042' : '#ffb000') : '#ffb800';
+      ctx.lineWidth = (isLocked ? 1.8 : 1.2) * s;
+      ctx.strokeRect(cx - lw * 0.5, ly - lh * 0.5, lw, lh);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isLocked ? '#ffffff' : '#ffd147';
+      ctx.fillText(lockMsg, cx, ly);
     }
   };
 

@@ -17,6 +17,7 @@
     this.btnAb = document.getElementById('touch-btn-ab');
     this.btnBrk = document.getElementById('touch-btn-brk');
     this.btnPause = document.getElementById('touch-btn-pause');
+    this.btnCam = document.getElementById('touch-btn-cam');
 
     this.mslSub = document.getElementById('touch-msl-sub');
     this.flareSub = document.getElementById('touch-flare-sub');
@@ -138,6 +139,9 @@
     bindTap(this.btnPause, function () {
       if (self.game.mode === 'PLAYING') self.game.setPaused(true);
     });
+    bindTap(this.btnCam, function () {
+      if (self.game.mode === 'PLAYING') self.game.toggleCamera();
+    });
   };
 
   TouchControls.prototype._updateStick = function (clientX, clientY) {
@@ -243,6 +247,10 @@
 
     if (this.btnFire) {
       this.btnFire.classList.toggle('overheat', !!player.gunOverheated);
+    }
+
+    if (this.btnCam) {
+      this.btnCam.textContent = this.game.options.firstPerson ? '3RD' : '1ST';
     }
   };
 
