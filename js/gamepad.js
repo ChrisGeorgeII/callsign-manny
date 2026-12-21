@@ -52,6 +52,9 @@
   GamepadControls.prototype._shortName = function (id) {
     if (!id) return 'GAMEPAD';
     var upper = id.toUpperCase();
+    if (upper.indexOf('STEAM') !== -1 || upper.indexOf('VALVE') !== -1 || upper.indexOf('28DE') !== -1) {
+      return 'STEAM GAMEPAD';
+    }
     if (upper.indexOf('XBOX') !== -1 || upper.indexOf('XINPUT') !== -1 || upper.indexOf('045E') !== -1) {
       return 'XBOX CONTROLLER';
     }
@@ -76,6 +79,19 @@
     }
   };
 
+  GamepadControls.prototype._hasActivity = function (gp) {
+    if (!gp || !gp.connected) return false;
+    if (gp.buttons) {
+      for (var b = 0; b < gp.buttons.length; b++) {
+        if (this._btnPressed(gp, b, 0.35)) return true;
+      }
+    }
+    if (gp.axes && gp.axes.length >= 2) {
+      if (Math.hypot(gp.axes[0] || 0, gp.axes[1] || 0) > 0.35) return true;
+    }
+    return false;
+  };
+
   GamepadControls.prototype._getActiveGamepad = function () {
     if (!navigator || typeof navigator.getGamepads !== 'function') return null;
     var list;
@@ -86,29 +102,43 @@
     }
     if (!list) return null;
 
-    if (this.connectedIndex !== null && list[this.connectedIndex] && list[this.connectedIndex].connected) {
-      return list[this.connectedIndex];
+    var current = (this.connectedIndex !== null && list[this.connectedIndex] && list[this.connectedIndex].connected)
+      ? list[this.connectedIndex]
+      : null;
+
+    // Keep current slot if it is actively sending input
+    if (current && this._hasActivity(current)) {
+      return current;
     }
 
-    // Fallback scan: pick first connected gamepad (prefer standard mapping)
-    var fallback = null;
+    // Auto-switch to whichever connected slot is sending input (fixes SteamOS / Linux
+    // where Steam Virtual Gamepad and a silent physical device both appear in getGamepads)
+    var firstStd = null;
+    var firstAny = null;
     for (var i = 0; i < list.length; i++) {
       var gp = list[i];
       if (!gp || !gp.connected) continue;
-      if (gp.mapping === 'standard') {
-        this.connectedIndex = gp.index;
-        this.connectedId = this._shortName(gp.id);
-        this._syncStatusUI();
+      if (this._hasActivity(gp)) {
+        if (gp.index !== this.connectedIndex) {
+          this.connectedIndex = gp.index;
+          this.connectedId = this._shortName(gp.id);
+          this.prevButtons = {};
+          this._syncStatusUI();
+        }
         return gp;
       }
-      if (!fallback) fallback = gp;
+      if (!firstStd && gp.mapping === 'standard') firstStd = gp;
+      if (!firstAny) firstAny = gp;
     }
 
-    if (fallback) {
-      this.connectedIndex = fallback.index;
-      this.connectedId = this._shortName(fallback.id);
+    if (current) return current;
+
+    var chosen = firstStd || firstAny;
+    if (chosen) {
+      this.connectedIndex = chosen.index;
+      this.connectedId = this._shortName(chosen.id);
       this._syncStatusUI();
-      return fallback;
+      return chosen;
     }
 
     if (this.connectedIndex !== null) {
@@ -174,19 +204,29 @@
     // 4: LB, 5: RB, 6: LT, 7: RT
     // 8: Back/View, 9: Start/Menu
     // 12: D-Pad Up, 13: D-Pad Down, 14: D-Pad Left, 15: D-Pad Right
+    // Linux raw evdev fallback (non-standard xpad / Steam Virtual Gamepad with <= 12 buttons):
+    // triggers on axes[2] / axes[5] (-1..+1), Start on buttons[7], D-Pad on axes[6] / axes[7]
+    var isLinuxRaw = gp.mapping !== 'standard' && gp.buttons && gp.buttons.length <= 12 && gp.axes && gp.axes.length >= 6;
     var btnA = this._btnPressed(gp, 0);
     var btnB = this._btnPressed(gp, 1);
     var btnX = this._btnPressed(gp, 2);
     var btnY = this._btnPressed(gp, 3);
     var btnLB = this._btnPressed(gp, 4);
     var btnRB = this._btnPressed(gp, 5);
-    var btnLT = this._btnPressed(gp, 6, TRIGGER_THRESHOLD);
-    var btnRT = this._btnPressed(gp, 7, TRIGGER_THRESHOLD);
-    var btnStart = this._btnPressed(gp, 9);
-    var dUp = this._btnPressed(gp, 12);
-    var dDown = this._btnPressed(gp, 13);
-    var dLeft = this._btnPressed(gp, 14);
-    var dRight = this._btnPressed(gp, 15);
+    var btnLT = isLinuxRaw
+      ? (((gp.axes[2] + 1) * 0.5) > TRIGGER_THRESHOLD)
+      : this._btnPressed(gp, 6, TRIGGER_THRESHOLD);
+    var btnRT = isLinuxRaw
+      ? (((gp.axes[5] + 1) * 0.5) > TRIGGER_THRESHOLD)
+      : this._btnPressed(gp, 7, TRIGGER_THRESHOLD);
+    var btnStart = isLinuxRaw ? this._btnPressed(gp, 7) : this._btnPressed(gp, 9);
+    var dUp = isLinuxRaw && gp.axes.length >= 8 ? (gp.axes[7] < -0.5) : this._btnPressed(gp, 12);
+    var dDown = isLinuxRaw && gp.axes.length >= 8 ? (gp.axes[7] > 0.5) : this._btnPressed(gp, 13);
+    var dLeft = isLinuxRaw && gp.axes.length >= 7 ? (gp.axes[6] < -0.5) : this._btnPressed(gp, 14);
+    var dRight = isLinuxRaw && gp.axes.length >= 7 ? (gp.axes[6] > 0.5) : this._btnPressed(gp, 15);
+
+    var rawX = (gp.axes && gp.axes.length > 0) ? gp.axes[0] : 0;
+    var rawY = (gp.axes && gp.axes.length > 1) ? gp.axes[1] : 0;
 
     var justA = this._wasJustPressed('A', btnA);
     var justB = this._wasJustPressed('B', btnB);
@@ -195,8 +235,8 @@
     var justLB = this._wasJustPressed('LB', btnLB);
     var justRB = this._wasJustPressed('RB', btnRB);
     var justStart = this._wasJustPressed('Start', btnStart);
-    var justDLeft = this._wasJustPressed('DLeft', dLeft);
-    var justDRight = this._wasJustPressed('DRight', dRight);
+    var justDLeft = this._wasJustPressed('DLeft', dLeft || rawX < -0.6);
+    var justDRight = this._wasJustPressed('DRight', dRight || rawX > 0.6);
 
     // Handle non-playing modes (Menu, Pause, Game Over)
     if (this.game.mode === 'MENU') {
@@ -247,8 +287,6 @@
     }
 
     // Left stick with radial deadzone + smooth response curve
-    var rawX = (gp.axes && gp.axes.length > 0) ? gp.axes[0] : 0;
-    var rawY = (gp.axes && gp.axes.length > 1) ? gp.axes[1] : 0;
     var mag = Math.hypot(rawX, rawY);
     var turn = 0;
     var pitch = 0;
