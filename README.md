@@ -12,13 +12,13 @@
 
 ## Features
 
-- **5 Playable Aircraft (3 Fighters + 2 Heavy Bombers)** — F-22 Raptor, F-15EX Eagle II, MiG-29 Fulcrum, plus the **B-1B Lancer** and **B-21 Raider** bombers with precision-guided bombs (replacing missiles), CCIP ground bomb sight, and upgraded 30mm autocannon stats.
+- **5 Playable Aircraft (3 Fighters + 2 Heavy Bombers)** — F-22 Raptor, F-15EX Eagle II, MiG-29 Fulcrum, plus the **B-1B Lancer** and **B-21 Raider** bombers with free-fall ballistic bombs (replacing missiles), a curved 3D CCIP trajectory bomb sight, and upgraded 30mm autocannon stats.
 - **2 Distinct Combat Levels**:
   - **Level 1 — Archipelago (Air / Sea)**: Classic dogfighting over the ocean and volcanic islands against enemy interceptors, heavy bombers, naval destroyers, and the Airborne Command Fortress boss.
   - **Level 2 — Iron Frontier (Land Assault)**: Overland desert/mesa theater packed with ground units — Armored Tanks, Mobile SAM Batteries, AA Flak Emplacements, Reinforced Command Bunkers, and the **Iron Dreadnought** mobile ground fortress boss.
 - **First-Person Cockpit & Third-Person Chase Cameras** — swap mid-flight anytime (`V` on desktop, `1ST/3RD` button on mobile).
-- **Playable Completely Muted** — visual center-reticle lock ring & `LOCKED — FIRE/DROP!` banner, CCIP bomb-impact reticle, gun lead pipper, pulsing red screen-edge strobe for incoming missiles, and high-contrast target brackets.
-- **Tactical Flight & Weapon Physics** — solid low-poly islands & desert mesas with terrain collision, splash-damage JDAM / GBU-57 bombs, 10-second rocket fuel on homing missiles, decoy flares, and 3 difficulty presets (`ROOKIE`, `VETERAN`, `ACE`).
+- **Playable Completely Muted** — visual center-reticle missile lock ring & `MISSILE LOCKED — FIRE!` banner (fighters), curved 3D CCIP bomb trajectory & `DROP — IN BLAST ZONE` cue (bombers), gun lead pipper, pulsing red screen-edge strobe for incoming missiles, and high-contrast target brackets.
+- **Tactical Flight & Weapon Physics** — solid low-poly islands & desert mesas with terrain collision, splash-damage free-fall JDAM / GBU-57 bombs, 10-second rocket fuel on homing missiles, decoy flares, and 3 difficulty presets (`ROOKIE`, `VETERAN`, `ACE`).
 - **4K & Mobile Ready** — proportional HUD scaling up to `3840×2160`, compact phone menus, and an auto-enabled multi-touch flight stick + combat button pad.
 - **Procedural Web Audio Synth** — turbine/afterburner bed, Vulcan & 30mm cannons, bomb release whistle, missile lock/launch, flares, and explosions with zero external audio files.
 
@@ -46,8 +46,8 @@
 | **Bank Turn Left / Right** | `A` / `D` or `←` / `→` | Move Mouse (optional) |
 | **Afterburner** | `Shift` | Forward Side Button (`MB5`) |
 | **Airbrake** | `C` or `Ctrl` | Back Side Button (`MB4`) |
-| **Vulcan Autocannon** | `Space` | Left Click (`LMB`) |
-| **Fire Homing Missile** | `E` | Right Click (`RMB`) |
+| **Autocannon (Vulcan / 30mm Gun)** | `Space` | Left Click (`LMB`) |
+| **Fire Missile / Drop Bomb** | `E` | Right Click (`RMB`) |
 | **Deploy Decoy Flares** | `F` | Middle Click (`MMB`) |
 | **Swap Camera (1st / 3rd)** | `V` | — |
 | **Pause / Settings** | `Esc` or `P` | — |
@@ -57,7 +57,7 @@
 Touch controls enable automatically on mobile devices (and can also be toggled via **TOUCH PAD** in the Hangar or Pause menu).
 
 - **Left Thumb**: Virtual Flight Stick (pitch & bank turn; respects `INVERT Y`)
-- **Right Thumb**: `FIRE` (Vulcan hold), `MSL` (Missile tap, glows red on `LOCK`), `FLARE` (tap), `AB` (Afterburner hold), `BRK` (Airbrake hold)
+- **Right Thumb**: `FIRE` (Vulcan / 30mm hold), `MSL` / `BMB` (Missile or Bomb tap; glows red on `LOCK` or `DROP`), `FLARE` (tap), `AB` (Afterburner hold), `BRK` (Airbrake hold)
 - **Top Bar**: `1ST/3RD` camera toggle and `II` Pause button
 - **Tip**: Rotate to **landscape** and use **Add to Home Screen** (iOS Safari / Android Chrome) for fullscreen play.
 
@@ -76,15 +76,15 @@ No Node.js, bundler, or server is required:
 
 ```text
 callsign-many/
-├── index.html        # Entry point, Hangar/Pause/Debrief UI, touch controller markup
+├── index.html        # Entry point, Hangar/Level/Pause/Debrief UI, touch controller markup
 ├── style.css         # Tactical HUD, 4K scaling, and compact mobile/touch styles
 ├── js/
 │   ├── math.js       # Vec3, Mat4, Euler flight basis, 3D-to-screen projection
-│   ├── meshes.js     # Procedural flat-shaded low-poly 3D jets, ships, islands & clouds
-│   ├── renderer.js   # Lightweight WebGL 1.0 renderer with directional lighting & fog
-│   ├── audio.js      # Procedural Web Audio API sound effects & jet engine synth
-│   ├── entities.js   # Aircraft specs, difficulty presets, player flight & enemy AI
-│   ├── hud.js        # 2D Canvas tactical HUD, radar, lead pipper, lock & cockpit overlay
-│   ├── touch.js      # Multi-touch virtual flight stick & combat button controller
-│   └── game.js       # Main loop, wave spawner, collisions, missiles & camera modes
+│   ├── meshes.js     # Procedural low-poly jets, bombers, ships, ground units, islands, mesas & clouds
+│   ├── renderer.js   # Lightweight WebGL 1.0 renderer with level-themed lighting & fog
+│   ├── audio.js      # Procedural Web Audio API sound effects, bomb whistle & jet synth
+│   ├── entities.js   # Fighter/bomber specs, difficulty presets, flight & air/ground enemy AI
+│   ├── hud.js        # 2D Canvas tactical HUD, radar, CCIP bomb sight, lead pipper & cockpit overlay
+│   ├── touch.js      # Multi-touch virtual flight stick & dynamic combat button controller
+│   └── game.js       # Main loop, Level 1 & 2 wave spawners, ballistic bombs, missiles & camera modes
 ```
