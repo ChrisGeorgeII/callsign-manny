@@ -8,13 +8,38 @@
   var E = IH.Entities;
 
   var HIGHSCORE_KEY = 'iron_horizon_highscore_v1';
+  var BOMB_GRAVITY = 58;
 
-  var WAVE_TITLES = [
-    'AIR SUPERIORITY',
-    'BOMBER INTERCEPT',
-    'NAVAL FLEET STRIKE',
-    'COMMAND FORTRESS'
-  ];
+  var LEVELS = {
+    1: {
+      id: 1,
+      name: 'ARCHIPELAGO',
+      subtitle: 'AIR / SEA COMBAT',
+      groundMesh: 'ocean',
+      skyColor: [0.46, 0.74, 0.95],
+      lightDir: [0.48, 0.78, 0.39],
+      waveTitles: [
+        'AIR SUPERIORITY',
+        'BOMBER INTERCEPT',
+        'NAVAL FLEET STRIKE',
+        'COMMAND FORTRESS'
+      ]
+    },
+    2: {
+      id: 2,
+      name: 'IRON FRONTIER',
+      subtitle: 'LAND ASSAULT',
+      groundMesh: 'land',
+      skyColor: [0.78, 0.65, 0.50],
+      lightDir: [0.62, 0.66, 0.42],
+      waveTitles: [
+        'ARMORED ADVANCE',
+        'SAM NETWORK',
+        'FORTIFIED BASE',
+        'IRON DREADNOUGHT'
+      ]
+    }
+  };
 
   function Game() {
     this.glCanvas = document.getElementById('gl-canvas');
@@ -30,6 +55,8 @@
     this.mode = 'MENU'; // MENU | PLAYING | PAUSED | GAME_OVER
     this.selectedJet = 'f22';
     this.selectedDiff = 'veteran';
+    this.selectedLevel = 1;
+    this.level = 1;
     this.options = {
       invertY: false,
       mouseAim: !isTouchDevice,
@@ -42,19 +69,25 @@
     this.score = 0;
     this.kills = 0;
     this.wave = 1;
-    this.waveTitle = WAVE_TITLES[0];
+    this.waveTitle = LEVELS[1].waveTitles[0];
     this.waveClearTimer = 0;
 
     this.player = E.createPlayer(this.selectedJet);
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
+    this.bombs = [];
     this.flares = [];
     this.particles = [];
+    this.ccipPos = null;
+    this.ccipTrail = null;
+    this.ccipOnTarget = false;
 
-    // Static ocean archipelago scenery
+    // Static archipelago islands (Level 1) & desert mesas (Level 2)
     this.islands = this._generateIslands();
+    this.mesas = this._generateMesas();
     this.clouds = this._generateClouds();
+    this._applyLevel(this.selectedLevel);
 
     // Camera state
     this.camPos = [0, 152, 445];
@@ -139,6 +172,29 @@
     return list;
   };
 
+  Game.prototype._generateMesas = function () {
+    var list = [];
+    var presets = [
+      { x: -960,  z: -860,  r: 230, h: 115, mesh: 'mesaA', isMesa: true },
+      { x: 980,   z: -780,  r: 250, h: 130, mesh: 'mesaB', isMesa: true },
+      { x: -1150, z: 240,   r: 240, h: 120, mesh: 'mesaB', isMesa: true },
+      { x: 1120,  z: 480,   r: 220, h: 110, mesh: 'mesaA', isMesa: true },
+      { x: -580,  z: 1080,  r: 210, h: 105, mesh: 'mesaA', isMesa: true },
+      { x: 540,   z: 1120,  r: 235, h: 125, mesh: 'mesaB', isMesa: true },
+      { x: 0,     z: -1280, r: 270, h: 145, mesh: 'mesaA', isMesa: true }
+    ];
+    for (var i = 0; i < presets.length; i++) {
+      list.push(presets[i]);
+    }
+    return list;
+  };
+
+  Game.prototype._applyLevel = function (levelNum) {
+    var lvl = LEVELS[levelNum] || LEVELS[1];
+    this.level = lvl.id;
+    this.renderer.setAtmosphere(lvl.skyColor, lvl.lightDir);
+  };
+
   Game.prototype._generateClouds = function () {
     var list = [];
     for (var i = 0; i < 28; i++) {
@@ -167,6 +223,19 @@
           self.player = E.createPlayer(self.selectedJet);
         });
       })(jetCards[i]);
+    }
+
+    // Level selection
+    var levelBtns = document.querySelectorAll('#level-group .pill-btn');
+    for (var l = 0; l < levelBtns.length; l++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          for (var k = 0; k < levelBtns.length; k++) levelBtns[k].classList.remove('selected');
+          btn.classList.add('selected');
+          self.selectedLevel = parseInt(btn.getAttribute('data-level'), 10) || 1;
+          self._applyLevel(self.selectedLevel);
+        });
+      })(levelBtns[l]);
     }
 
     // Difficulty selection
@@ -333,12 +402,17 @@
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
+    this.bombs = [];
     this.flares = [];
     this.particles = [];
+    this.ccipPos = null;
+    this.ccipTrail = null;
+    this.ccipOnTarget = false;
     this.score = 0;
     this.kills = 0;
     this.wave = 1;
     this.waveClearTimer = 0;
+    this._applyLevel(this.selectedLevel);
     this.mouseActive = false;
     this.mouseLeft = false;
     this.mouseRight = false;
@@ -379,7 +453,10 @@
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
+    this.bombs = [];
     this.flares = [];
+    this.ccipPos = null;
+    this._applyLevel(this.selectedLevel);
     this.sound.updateEngine(false, 0, false, 0);
     this._updateHighScoreUI();
     this._showOverlay('menu-overlay');
@@ -397,8 +474,9 @@
       isRecord = true;
     }
 
+    var lvl = LEVELS[this.level] || LEVELS[1];
     document.getElementById('debrief-jet').textContent = this.player.spec.name;
-    document.getElementById('debrief-wave').textContent = String(this.wave);
+    document.getElementById('debrief-wave').textContent = 'LVL ' + lvl.id + ' · W' + this.wave;
     document.getElementById('debrief-kills').textContent = String(this.kills);
     document.getElementById('debrief-score').textContent = String(this.score);
     document.getElementById('new-record-banner').classList.toggle('hidden', !isRecord);
@@ -408,9 +486,10 @@
 
   Game.prototype._spawnWave = function (waveNum) {
     var diff = E.DIFFICULTY_SPECS[this.selectedDiff] || E.DIFFICULTY_SPECS.veteran;
+    var lvl = LEVELS[this.level] || LEVELS[1];
     this.wave = waveNum;
     var cycle = (waveNum - 1) % 4;
-    this.waveTitle = WAVE_TITLES[cycle];
+    this.waveTitle = lvl.waveTitles[cycle];
     var extra = Math.floor((waveNum - 1) / 4);
 
     function ringPos(idx, total, radius, alt) {
@@ -418,6 +497,71 @@
       return [Math.cos(a) * radius, alt, Math.sin(a) * radius];
     }
 
+    if (this.level === 2) {
+      // LEVEL 2: IRON FRONTIER — Mainly ground units on land
+      if (cycle === 0) {
+        var tanks = 5 + extra * 2;
+        var aas = 2 + extra;
+        for (var t = 0; t < tanks; t++) {
+          this.enemies.push(E.createEnemy('tank', ringPos(t, tanks, 540, 0), diff, waveNum));
+        }
+        for (var aa = 0; aa < aas; aa++) {
+          this.enemies.push(E.createEnemy('aaTurret', ringPos(aa, aas, 320, 0), diff, waveNum));
+        }
+        this.hud.showRadio('AWACS: LVL 2 WAVE ' + waveNum + ' — ARMORED TANK COLUMN & AA FLAK ON LAND!', 3.8);
+      } else if (cycle === 1) {
+        var sams = 3 + extra;
+        var tks = 4 + extra;
+        var flaks = 2 + extra;
+        for (var sm = 0; sm < sams; sm++) {
+          this.enemies.push(E.createEnemy('samSite', ringPos(sm, sams, 600, 0), diff, waveNum));
+        }
+        for (var tk = 0; tk < tks; tk++) {
+          this.enemies.push(E.createEnemy('tank', ringPos(tk, tks, 430, 0), diff, waveNum));
+        }
+        for (var fl = 0; fl < flaks; fl++) {
+          this.enemies.push(E.createEnemy('aaTurret', ringPos(fl, flaks, 260, 0), diff, waveNum));
+        }
+        // Light air patrol
+        this.enemies.push(E.createEnemy('fighter', ringPos(0, 2, 860, 190), diff, waveNum));
+        this.enemies.push(E.createEnemy('fighter', ringPos(1, 2, 860, 210), diff, waveNum));
+        this.hud.showRadio('AWACS: MOBILE SAM NETWORK DEPLOYED — SUPPRESS AIR DEFENSES!', 3.8);
+      } else if (cycle === 2) {
+        var bunkers = 3 + extra;
+        var bSams = 3 + extra;
+        var bFlaks = 3 + extra;
+        var bTanks = 3 + extra;
+        for (var bk = 0; bk < bunkers; bk++) {
+          this.enemies.push(E.createEnemy('bunker', ringPos(bk, bunkers, 380, 0), diff, waveNum));
+        }
+        for (var bs = 0; bs < bSams; bs++) {
+          this.enemies.push(E.createEnemy('samSite', ringPos(bs, bSams, 650, 0), diff, waveNum));
+        }
+        for (var bf = 0; bf < bFlaks; bf++) {
+          this.enemies.push(E.createEnemy('aaTurret', ringPos(bf, bFlaks, 520, 0), diff, waveNum));
+        }
+        for (var bt = 0; bt < bTanks; bt++) {
+          this.enemies.push(E.createEnemy('tank', ringPos(bt, bTanks, 720, 0), diff, waveNum));
+        }
+        this.hud.showRadio('AWACS: FORTIFIED COMMAND BASE DETECTED — BOMBS RECOMMENDED!', 4.0);
+      } else {
+        this.enemies.push(E.createEnemy('landBoss', [0, 0, -520], diff, waveNum));
+        var dSams = 2 + extra;
+        var dTanks = 3 + extra;
+        for (var ds = 0; ds < dSams; ds++) {
+          this.enemies.push(E.createEnemy('samSite', ringPos(ds, dSams, 620, 0), diff, waveNum));
+        }
+        for (var dt2 = 0; dt2 < dTanks; dt2++) {
+          this.enemies.push(E.createEnemy('tank', ringPos(dt2, dTanks, 480, 0), diff, waveNum));
+        }
+        this.enemies.push(E.createEnemy('fighter', [640, 220, -480], diff, waveNum));
+        this.enemies.push(E.createEnemy('fighter', [-640, 220, -480], diff, waveNum));
+        this.hud.showRadio('AWACS: WARNING! IRON DREADNOUGHT MOBILE FORTRESS ON THE GROUND!', 4.4);
+      }
+      return;
+    }
+
+    // LEVEL 1: ARCHIPELAGO — Classic air-to-air dogfighting & naval fleet
     if (cycle === 0) {
       var count = 4 + extra * 2;
       for (var i = 0; i < count; i++) {
@@ -512,6 +656,11 @@
     var p = this.player;
     if (!p.alive || p.missiles <= 0) return;
 
+    if (p.spec.secondaryType === 'bomb') {
+      this.dropPlayerBomb();
+      return;
+    }
+
     var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
     var target = (p.lockTarget && p.lockTarget.alive && p.lockProgress >= 0.75) ? p.lockTarget : null;
     p.missiles--;
@@ -536,6 +685,116 @@
     this.camShake = Math.max(this.camShake, 0.8);
     if (target) {
       this.hud.showRadio(p.spec.callsign + ': FOX TWO! MISSILE AWAY!', 1.8);
+    }
+  };
+
+  Game.prototype.dropPlayerBomb = function () {
+    var p = this.player;
+    if (!p.alive || p.missiles <= 0) return;
+
+    var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
+    p.missiles--;
+
+    var bayOff = (p.missiles % 2 === 0) ? -1.4 : 1.4;
+    var spawnPos = Vec3.add(p.pos, Vec3.scale(basis.right, bayOff));
+    spawnPos = Vec3.sub(spawnPos, Vec3.scale(basis.up, 2.4));
+
+    var vel = [
+      basis.forward[0] * p.speed * 0.92,
+      basis.forward[1] * p.speed * 0.92 - 12,
+      basis.forward[2] * p.speed * 0.92
+    ];
+
+    this.bombs.push({
+      pos: spawnPos,
+      vel: vel,
+      damage: p.spec.bombDamage || 150,
+      radius: p.spec.bombRadius || 60,
+      life: 14.0
+    });
+
+    this.sound.playBombDrop();
+    this.camShake = Math.max(this.camShake, 0.65);
+    this.hud.showRadio(p.spec.callsign + ': BOMBS AWAY! ' + p.spec.missileLabel + ' RELEASED!', 1.5);
+  };
+
+  Game.prototype._computeCCIP = function () {
+    var p = this.player;
+    this.ccipTrail = null;
+    this.ccipOnTarget = false;
+    if (!p.alive || p.spec.secondaryType !== 'bomb') return null;
+
+    var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
+    var startPos = Vec3.sub(p.pos, Vec3.scale(basis.up, 2.4));
+    var vx = basis.forward[0] * p.speed * 0.92;
+    var vy = basis.forward[1] * p.speed * 0.92 - 12;
+    var vz = basis.forward[2] * p.speed * 0.92;
+    var y0 = Math.max(2, startPos[1]);
+    var disc = vy * vy + 2 * BOMB_GRAVITY * y0;
+    var tTotal = (vy + Math.sqrt(Math.max(0, disc))) / BOMB_GRAVITY;
+    if (tTotal <= 0 || tTotal > 14) return null;
+
+    // Sample curved ballistic drop trajectory points in 3D world space
+    var steps = 12;
+    var trail = [];
+    var impact = null;
+    for (var i = 1; i <= steps; i++) {
+      var frac = i / steps;
+      var t = tTotal * frac;
+      var px = startPos[0] + vx * t;
+      var py = startPos[1] + vy * t - 0.5 * BOMB_GRAVITY * t * t;
+      var pz = startPos[2] + vz * t;
+      var terr = this._getTerrainInfo(px, pz);
+      if (py <= terr.height + 1.5 || i === steps) {
+        impact = [px, Math.max(py, terr.height + 1.5), pz];
+        trail.push(impact);
+        break;
+      }
+      trail.push([px, py, pz]);
+    }
+    if (!impact) return null;
+
+    this.ccipTrail = trail;
+    var blastR = p.spec.bombRadius || 60;
+    for (var e = 0; e < this.enemies.length; e++) {
+      var en = this.enemies[e];
+      if (en.alive && Vec3.dist(impact, en.pos) < blastR + en.radius) {
+        this.ccipOnTarget = true;
+        break;
+      }
+    }
+    return impact;
+  };
+
+  Game.prototype._detonateBomb = function (bomb) {
+    var hitCount = 0;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var en = this.enemies[i];
+      if (!en.alive) continue;
+      var d = Vec3.dist(bomb.pos, en.pos);
+      var effR = bomb.radius + en.radius;
+      if (d < effR) {
+        var falloff = 1.0 - Math.max(0, (d - en.radius) / Math.max(1, bomb.radius)) * 0.6;
+        this._damageEnemy(en, Math.round(bomb.damage * falloff));
+        hitCount++;
+      }
+    }
+
+    // Large fireball + expanding ground shockwave ring
+    this.spawnExplosion(bomb.pos, 2.3);
+    for (var r = 0; r < 14; r++) {
+      var ang = (r / 14) * Math.PI * 2;
+      var spd = 48 + Math.random() * 24;
+      this.spawnParticle(
+        [bomb.pos[0], bomb.pos[1] + 2, bomb.pos[2]],
+        [Math.cos(ang) * spd, 8 + Math.random() * 14, Math.sin(ang) * spd],
+        r % 2 === 0 ? [1.0, 0.72, 0.22] : [0.82, 0.62, 0.36],
+        3.6,
+        0.55
+      );
+    }
+    if (hitCount >= 2) {
+      this.hud.showRadio(this.player.spec.callsign + ': DIRECT HIT! ' + hitCount + ' TARGETS STRUCK!', 2.0);
     }
   };
 
@@ -615,12 +874,13 @@
     }
   };
 
-  // Solid terrain height at (x, z) matching low-poly island ring profile
+  // Solid terrain height at (x, z) matching active level's islands or mesas
   Game.prototype._getTerrainInfo = function (x, z) {
     var bestH = 0;
     var hitIsland = null;
-    for (var i = 0; i < this.islands.length; i++) {
-      var isl = this.islands[i];
+    var list = this.level === 2 ? this.mesas : this.islands;
+    for (var i = 0; i < list.length; i++) {
+      var isl = list[i];
       var dx = x - isl.x;
       var dz = z - isl.z;
       var d = Math.hypot(dx, dz);
@@ -628,12 +888,22 @@
       if (d < maxR) {
         var u = d / maxR;
         var hNorm;
-        if (u < 0.24) {
-          hNorm = 1.0 - (u / 0.24) * 0.22;
-        } else if (u < 0.62) {
-          hNorm = 0.78 - ((u - 0.24) / 0.38) * 0.52;
+        if (isl.isMesa) {
+          if (u < 0.58) {
+            hNorm = 1.0;
+          } else if (u < 0.72) {
+            hNorm = 1.0 - ((u - 0.58) / 0.14) * 0.58;
+          } else {
+            hNorm = 0.42 * (1.0 - (u - 0.72) / 0.28);
+          }
         } else {
-          hNorm = 0.26 * (1.0 - (u - 0.62) / 0.38);
+          if (u < 0.24) {
+            hNorm = 1.0 - (u / 0.24) * 0.22;
+          } else if (u < 0.62) {
+            hNorm = 0.78 - ((u - 0.24) / 0.38) * 0.52;
+          } else {
+            hNorm = 0.26 * (1.0 - (u - 0.62) / 0.38);
+          }
         }
         var h = Math.max(0, hNorm * isl.h);
         if (h > bestH) {
@@ -691,35 +961,48 @@
     var throttleNorm = (p.speed - p.spec.brakeSpeed) / Math.max(1, p.spec.boostSpeed - p.spec.brakeSpeed);
     this.sound.updateEngine(p.alive, M.clamp(throttleNorm, 0, 1), p.boosting, dt);
 
-    // 2. Vulcan Autocannon firing
+    // 2. Autocannon firing (spec-driven — bombers have upgraded basic gun stats)
     if (input.fireGun && p.alive && !p.gunOverheated && p.gunCooldown <= 0) {
-      p.gunCooldown = 0.085;
-      p.gunHeat = Math.min(100, p.gunHeat + 4.8);
+      p.gunCooldown = p.spec.cannonCooldown || 0.085;
+      p.gunHeat = Math.min(100, p.gunHeat + (p.spec.cannonHeatPerShot || 4.8));
       if (p.gunHeat >= 100) p.gunOverheated = true;
 
       var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
-      var spread = 0.012;
+      var spread = p.spec.cannonSpread || 0.012;
       var fireDir = Vec3.normalize([
         basis.forward[0] + (Math.random() - 0.5) * spread,
         basis.forward[1] + (Math.random() - 0.5) * spread,
         basis.forward[2] + (Math.random() - 0.5) * spread
       ]);
-      var gunPos = Vec3.add(p.pos, Vec3.scale(basis.forward, 4.5));
-      this.spawnBullet(gunPos, fireDir, p.speed + 460, p.spec.cannonDmg, true);
-      this.sound.playCannon();
-      this.camShake = Math.max(this.camShake, 0.22);
+      var gunPos = Vec3.add(p.pos, Vec3.scale(basis.forward, p.spec.isBomber ? 6.5 : 4.5));
+      var bulletSpd = p.speed + (p.spec.cannonSpeedAdd || 460);
+      this.spawnBullet(gunPos, fireDir, bulletSpd, p.spec.cannonDmg, true);
+      this.sound.playCannon(p.spec.isBomber);
+      this.camShake = Math.max(this.camShake, p.spec.isBomber ? 0.28 : 0.22);
     }
 
-    // 3. Missile Lock-On Scanner
+    // 3. CCIP Bomb Impact Sight & Target Lock-On Scanner
+    this.ccipPos = this._computeCCIP();
     this._updateMissileLock(dt);
 
-    // 4. Update Enemies & Air-to-Air / Air-to-Ship Collisions
+    // 4. Update Enemies & Air-to-Air / Air-to-Ground Collisions
     for (var i = this.enemies.length - 1; i >= 0; i--) {
       var e = this.enemies[i];
       E.updateEnemy(e, p, diff, dt, this);
-      if (e.alive && e.type !== 'destroyer') {
+      if (e.alive) {
         var eTerr = this._getTerrainInfo(e.pos[0], e.pos[2]);
-        if (eTerr.island && e.pos[1] < eTerr.height + 16) {
+        if (e.isGround) {
+          // Keep ground units on valley floor and clear of mesa cliffs
+          if (eTerr.island && eTerr.height > 4) {
+            var gOutX = e.pos[0] - eTerr.island.x;
+            var gOutZ = e.pos[2] - eTerr.island.z;
+            var gOutLen = Math.hypot(gOutX, gOutZ) || 1;
+            e.pos[0] += (gOutX / gOutLen) * 18 * dt;
+            e.pos[2] += (gOutZ / gOutLen) * 18 * dt;
+            e.yaw = Math.atan2(gOutX, -gOutZ);
+          }
+          e.pos[1] = 0;
+        } else if (eTerr.island && e.pos[1] < eTerr.height + 16) {
           e.pos[1] = eTerr.height + 16;
         }
       }
@@ -834,6 +1117,42 @@
       }
     }
 
+    // 6b. Update Free-Fall Ballistic Gravity Bombs (B-1B Lancer / B-21 Raider)
+    for (var bm = this.bombs.length - 1; bm >= 0; bm--) {
+      var bomb = this.bombs[bm];
+      bomb.life -= dt;
+      bomb.vel[1] -= BOMB_GRAVITY * dt;
+
+      bomb.pos[0] += bomb.vel[0] * dt;
+      bomb.pos[1] += bomb.vel[1] * dt;
+      bomb.pos[2] += bomb.vel[2] * dt;
+
+      if (Math.random() < 0.45) {
+        this.spawnParticle(bomb.pos, [0, 3, 0], [0.85, 0.85, 0.88], 0.9, 0.28);
+      }
+
+      var bHit = false;
+      for (var bi = 0; bi < this.enemies.length; bi++) {
+        var bEn = this.enemies[bi];
+        if (bEn.alive && Vec3.dist(bomb.pos, bEn.pos) < bEn.radius + 7.5) {
+          bHit = true;
+          break;
+        }
+      }
+      var bTerr = this._getTerrainInfo(bomb.pos[0], bomb.pos[2]);
+      if (!bHit && bomb.pos[1] <= bTerr.height + 2.5) {
+        bomb.pos[1] = bTerr.height + 1.5;
+        bHit = true;
+      }
+
+      if (bHit) {
+        this._detonateBomb(bomb);
+        this.bombs.splice(bm, 1);
+      } else if (bomb.life <= 0) {
+        this.bombs.splice(bm, 1);
+      }
+    }
+
     this.incomingMissile = incomingThreat;
     if (incomingThreat || p.pullUpWarn) {
       this.sound.playWarning();
@@ -859,17 +1178,30 @@
       if (part.life <= 0) this.particles.splice(pt, 1);
     }
 
-    // 8. Wave Clear Progression
+    // 8. Wave Clear Progression (Level 1 Wave 4 advances automatically to Level 2!)
     if (this.enemies.length === 0 && p.alive) {
       if (this.waveClearTimer <= 0) {
-        this.waveClearTimer = 3.2;
-        var heal = Math.round(p.maxHull * 0.3);
-        p.hull = Math.min(p.maxHull, p.hull + heal);
-        this.hud.showRadio('AWACS: WAVE ' + this.wave + ' CLEARED! +30% HULL REPAIRED — NEXT WAVE INCOMING', 3.0);
+        if (this.level === 1 && this.wave >= 4) {
+          this.waveClearTimer = 4.2;
+          var healLvl = Math.round(p.maxHull * 0.5);
+          p.hull = Math.min(p.maxHull, p.hull + healLvl);
+          p.missiles = p.spec.maxMissiles;
+          this.hud.showRadio('AWACS: LEVEL 1 SECURED! +50% HULL — ADVANCING TO LEVEL 2: IRON FRONTIER!', 4.0);
+        } else {
+          this.waveClearTimer = 3.2;
+          var heal = Math.round(p.maxHull * 0.3);
+          p.hull = Math.min(p.maxHull, p.hull + heal);
+          this.hud.showRadio('AWACS: WAVE ' + this.wave + ' CLEARED! +30% HULL REPAIRED — NEXT WAVE INCOMING', 3.0);
+        }
       } else {
         this.waveClearTimer -= dt;
         if (this.waveClearTimer <= 0) {
-          this._spawnWave(this.wave + 1);
+          if (this.level === 1 && this.wave >= 4) {
+            this._applyLevel(2);
+            this._spawnWave(1);
+          } else {
+            this._spawnWave(this.wave + 1);
+          }
         }
       }
     }
@@ -879,6 +1211,13 @@
 
   Game.prototype._updateMissileLock = function (dt) {
     var p = this.player;
+    // Bombers use ballistic CCIP trajectory aiming — no missile lock-on
+    if (p.spec.secondaryType === 'bomb') {
+      p.lockTarget = null;
+      p.lockProgress = 0;
+      return;
+    }
+
     var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
     var best = null;
     var bestScore = 0.84; // ~32 deg cone
@@ -916,11 +1255,13 @@
       enemy.alive = false;
       this.score += enemy.score;
       this.kills++;
-      var expScale = enemy.type === 'boss' ? 3.2 : (enemy.type === 'fighter' ? 1.1 : 1.9);
+      var expScale = enemy.isBoss ? 3.2 : (enemy.type === 'fighter' ? 1.1 : 1.9);
       this.spawnExplosion(enemy.pos, expScale);
-      var msg = enemy.type === 'boss'
-        ? 'AWACS: COMMAND FORTRESS DESTROYED! OUTSTANDING FLYING!'
-        : (this.player.spec.callsign + ': SPLASH ONE ' + enemy.label + '!');
+      var msg = enemy.type === 'landBoss'
+        ? 'AWACS: IRON DREADNOUGHT DESTROYED! OUTSTANDING STRIKE!'
+        : (enemy.type === 'boss'
+          ? 'AWACS: COMMAND FORTRESS DESTROYED! OUTSTANDING FLYING!'
+          : (this.player.spec.callsign + ': ' + (enemy.isGround ? 'TARGET DESTROYED — ' : 'SPLASH ONE ') + enemy.label + '!'));
       this.hud.showRadio(msg, 2.2);
     }
   };
@@ -1004,14 +1345,16 @@
 
     r.beginFrame(Vec3.add(this.camPos, shakeOff), Vec3.add(this.camTarget, shakeOff), camUp, fov);
 
-    // 1. Ocean centered near player grid (snapped to tile step 280 for seamless infinite sea)
+    // 1. Ocean (Level 1) or Land (Level 2) centered near player grid (step 280)
+    var lvl = LEVELS[this.level] || LEVELS[1];
     var snapX = Math.round(p.pos[0] / 280) * 280;
     var snapZ = Math.round(p.pos[2] / 280) * 280;
-    r.drawMesh('ocean', Mat4.translationScale([snapX, 0, snapZ], 1));
+    r.drawMesh(lvl.groundMesh, Mat4.translationScale([snapX, 0, snapZ], 1));
 
-    // 2. Low-Poly Islands
-    for (var isl = 0; isl < this.islands.length; isl++) {
-      var is = this.islands[isl];
+    // 2. Low-Poly Islands (Level 1) or Desert Mesas (Level 2)
+    var terrainList = this.level === 2 ? this.mesas : this.islands;
+    for (var isl = 0; isl < terrainList.length; isl++) {
+      var is = terrainList[isl];
       r.drawMesh(is.mesh, Mat4.translationScale([is.x, -1, is.z], [is.r, is.h, is.r]));
     }
 
@@ -1038,8 +1381,9 @@
       var bul = this.bullets[b];
       var bYaw = Math.atan2(bul.dir[0], -bul.dir[2]);
       var bPitch = Math.asin(M.clamp(bul.dir[1], -1, 1));
-      var tint = bul.fromPlayer ? [1.0, 0.94, 0.45] : [1.0, 0.25, 0.2];
-      r.drawMesh('tracer', Mat4.fromPose(bul.pos, bYaw, bPitch, 0, bul.fromPlayer ? 1.0 : 1.35), tint, true);
+      var tint = bul.fromPlayer ? (p.spec.isBomber ? [0.45, 0.96, 1.0] : [1.0, 0.94, 0.45]) : [1.0, 0.25, 0.2];
+      var bScale = bul.fromPlayer ? (p.spec.isBomber ? 1.4 : 1.0) : 1.35;
+      r.drawMesh('tracer', Mat4.fromPose(bul.pos, bYaw, bPitch, 0, bScale), tint, true);
     }
 
     // 7. Homing Missiles
@@ -1048,6 +1392,15 @@
       var mYaw = Math.atan2(ms.dir[0], -ms.dir[2]);
       var mPitch = Math.asin(M.clamp(ms.dir[1], -1, 1));
       r.drawMesh('missile', Mat4.fromPose(ms.pos, mYaw, mPitch, 0, 1.4));
+    }
+
+    // 7b. Guided Bombs (B-1B / B-21)
+    for (var bm = 0; bm < this.bombs.length; bm++) {
+      var bomb = this.bombs[bm];
+      var bDir = Vec3.normalize(bomb.vel);
+      var bmYaw = Math.atan2(bDir[0], -bDir[2]);
+      var bmPitch = Math.asin(M.clamp(bDir[1], -1, 1));
+      r.drawMesh('bomb', Mat4.fromPose(bomb.pos, bmYaw, bmPitch, 0, 1.65));
     }
 
     // 8. Decoy Flares
@@ -1068,7 +1421,13 @@
       player: this.player,
       enemies: this.enemies,
       missiles: this.missiles,
+      bombs: this.bombs,
+      ccipPos: this.ccipPos,
+      ccipTrail: this.ccipTrail,
+      ccipOnTarget: this.ccipOnTarget,
       viewProj: r.viewProj,
+      level: this.level,
+      levelName: lvl.name,
       wave: this.wave,
       waveTitle: this.waveTitle,
       score: this.score,

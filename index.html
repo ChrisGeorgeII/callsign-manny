@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#070d14">
   <title>CALLSIGN: MANY — 3D Tactical Jet Combat</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div id="game-container">
@@ -73,33 +73,33 @@
         </header>
 
         <section class="section-block">
-          <div class="section-label">1. SELECT AIRCRAFT</div>
+          <div class="section-label">1. SELECT AIRCRAFT (FIGHTERS &amp; BOMBERS)</div>
           <div id="aircraft-grid" class="aircraft-grid">
             <button type="button" class="jet-card selected" data-jet="f22">
               <div class="jet-card-top">
                 <span class="jet-name">F-22 RAPTOR</span>
-                <span class="jet-role">STEALTH DOMINANCE</span>
+                <span class="jet-role">STEALTH FIGHTER</span>
               </div>
-              <p class="jet-desc">Balanced air-superiority fighter. Stealth coating slows enemy missile locks.</p>
+              <p class="jet-desc">Balanced air-superiority fighter. Stealth coating slows enemy locks.</p>
               <div class="stat-list">
                 <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:86%"></i></div></div>
                 <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:88%"></i></div></div>
-                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:85%"></i></div></div>
-                <div class="stat-row"><span>MISSILES</span><span class="stat-val">5x AIM-9</span></div>
+                <div class="stat-row"><span>GUN</span><div class="bar"><i style="width:62%"></i></div></div>
+                <div class="stat-row"><span>PAYLOAD</span><span class="stat-val">5x AIM-9</span></div>
               </div>
             </button>
 
             <button type="button" class="jet-card" data-jet="f15ex">
               <div class="jet-card-top">
                 <span class="jet-name">F-15EX EAGLE II</span>
-                <span class="jet-role">HEAVY STRIKE</span>
+                <span class="jet-role">HEAVY FIGHTER</span>
               </div>
-              <p class="jet-desc">High-speed missile truck with blistering afterburner and heavy cannon punch.</p>
+              <p class="jet-desc">High-speed missile truck with blistering afterburner and armor.</p>
               <div class="stat-list">
                 <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:98%"></i></div></div>
                 <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:74%"></i></div></div>
-                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:95%"></i></div></div>
-                <div class="stat-row"><span>MISSILES</span><span class="stat-val">6x AIM-9</span></div>
+                <div class="stat-row"><span>GUN</span><div class="bar"><i style="width:74%"></i></div></div>
+                <div class="stat-row"><span>PAYLOAD</span><span class="stat-val">6x AIM-9</span></div>
               </div>
             </button>
 
@@ -108,20 +108,56 @@
                 <span class="jet-name">MiG-29 FULCRUM</span>
                 <span class="jet-role">AGILE DOGFIGHTER</span>
               </div>
-              <p class="jet-desc">Razor-sharp turn rate, snappy barrel rolls, and fast-cycling decoy flares.</p>
+              <p class="jet-desc">Razor-sharp turn rate, snappy rolls, and fast-cycling flares.</p>
               <div class="stat-list">
                 <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:88%"></i></div></div>
                 <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:98%"></i></div></div>
-                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:72%"></i></div></div>
-                <div class="stat-row"><span>MISSILES</span><span class="stat-val">4x R-73</span></div>
+                <div class="stat-row"><span>GUN</span><div class="bar"><i style="width:62%"></i></div></div>
+                <div class="stat-row"><span>PAYLOAD</span><span class="stat-val">4x R-73</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card bomber-card" data-jet="b1b">
+              <div class="jet-card-top">
+                <span class="jet-name">B-1B LANCER</span>
+                <span class="jet-role bomber-role">SUPERSONIC BOMBER</span>
+              </div>
+              <p class="jet-desc">Swept-wing heavy bomber. Bombs replace missiles; rapid 30mm gun.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:94%"></i></div></div>
+                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:98%"></i></div></div>
+                <div class="stat-row"><span>GUN</span><div class="bar bar-boost"><i style="width:92%"></i></div></div>
+                <div class="stat-row"><span>BOMBS</span><span class="stat-val stat-bomb">8x JDAM</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card bomber-card" data-jet="b21">
+              <div class="jet-card-top">
+                <span class="jet-name">B-21 RAIDER</span>
+                <span class="jet-role bomber-role">STEALTH BOMBER</span>
+              </div>
+              <p class="jet-desc">Flying-wing stealth bomber. Heavy GBU-57 bombs &amp; elite 30mm gun.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>STEALTH</span><div class="bar"><i style="width:98%"></i></div></div>
+                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:92%"></i></div></div>
+                <div class="stat-row"><span>GUN</span><div class="bar bar-boost"><i style="width:98%"></i></div></div>
+                <div class="stat-row"><span>BOMBS</span><span class="stat-val stat-bomb">6x GBU-57</span></div>
               </div>
             </button>
           </div>
         </section>
 
         <section class="options-row">
+          <div class="level-group">
+            <div class="section-label">2. MISSION LEVEL</div>
+            <div class="pill-group" id="level-group">
+              <button type="button" class="pill-btn selected" data-level="1">LVL 1: ARCHIPELAGO</button>
+              <button type="button" class="pill-btn" data-level="2">LVL 2: LAND STRIKE</button>
+            </div>
+          </div>
+
           <div class="difficulty-group">
-            <div class="section-label">2. DIFFICULTY</div>
+            <div class="section-label">3. DIFFICULTY</div>
             <div class="pill-group" id="difficulty-group">
               <button type="button" class="pill-btn" data-diff="rookie">ROOKIE</button>
               <button type="button" class="pill-btn selected" data-diff="veteran">VETERAN</button>
@@ -130,7 +166,7 @@
           </div>
 
           <div class="toggles-group">
-            <div class="section-label">3. FLIGHT SYSTEMS</div>
+            <div class="section-label">4. FLIGHT SYSTEMS</div>
             <div class="toggle-strip">
               <label class="toggle-chip">
                 <input type="checkbox" id="opt-invert-y">
@@ -161,8 +197,8 @@
           <span><kbd>A/D</kbd> or <kbd>Mouse</kbd> Bank Turn</span>
           <span><kbd>SHIFT</kbd> / <kbd>MB5</kbd> Afterburner</span>
           <span><kbd>C</kbd> / <kbd>MB4</kbd> Airbrake</span>
-          <span><kbd>SPACE</kbd> / <kbd>LMB</kbd> Vulcan</span>
-          <span><kbd>E</kbd> / <kbd>RMB</kbd> Missile</span>
+          <span><kbd>SPACE</kbd> / <kbd>LMB</kbd> Gun</span>
+          <span><kbd>E</kbd> / <kbd>RMB</kbd> Missile / Bomb</span>
           <span><kbd>F</kbd> / <kbd>MMB</kbd> Flares</span>
           <span><kbd>V</kbd> Camera</span>
           <span><kbd>ESC</kbd> Pause</span>
@@ -241,13 +277,13 @@
   </div>
 
   <!-- Zero-build classic script loading for offline file:// compatibility -->
-  <script src="js/math.js?v=3"></script>
-  <script src="js/meshes.js?v=3"></script>
-  <script src="js/renderer.js?v=3"></script>
-  <script src="js/audio.js?v=3"></script>
-  <script src="js/entities.js?v=3"></script>
-  <script src="js/hud.js?v=3"></script>
-  <script src="js/touch.js?v=3"></script>
-  <script src="js/game.js?v=3"></script>
+  <script src="js/math.js?v=5"></script>
+  <script src="js/meshes.js?v=5"></script>
+  <script src="js/renderer.js?v=5"></script>
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/entities.js?v=5"></script>
+  <script src="js/hud.js?v=5"></script>
+  <script src="js/touch.js?v=5"></script>
+  <script src="js/game.js?v=5"></script>
 </body>
 </html>

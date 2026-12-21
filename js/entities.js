@@ -10,7 +10,10 @@
       id: 'f22',
       name: 'F-22 RAPTOR',
       callsign: 'RAPTOR 1-1',
+      isBomber: false,
+      secondaryType: 'missile',
       missileLabel: 'AIM-9X',
+      cannonLabel: 'VULCAN',
       cruiseSpeed: 120,
       boostSpeed: 205,
       brakeSpeed: 68,
@@ -23,13 +26,20 @@
       missileReload: 3.1,
       flareCooldown: 5.2,
       cannonDmg: 15,
+      cannonCooldown: 0.085,
+      cannonHeatPerShot: 4.8,
+      cannonSpread: 0.012,
+      cannonSpeedAdd: 460,
       stealthLockMult: 0.65
     },
     f15ex: {
       id: 'f15ex',
       name: 'F-15EX EAGLE II',
       callsign: 'EAGLE 2-1',
+      isBomber: false,
+      secondaryType: 'missile',
       missileLabel: 'AIM-9X',
+      cannonLabel: 'VULCAN',
       cruiseSpeed: 136,
       boostSpeed: 235,
       brakeSpeed: 74,
@@ -42,13 +52,20 @@
       missileReload: 2.6,
       flareCooldown: 5.8,
       cannonDmg: 19,
+      cannonCooldown: 0.085,
+      cannonHeatPerShot: 4.8,
+      cannonSpread: 0.012,
+      cannonSpeedAdd: 460,
       stealthLockMult: 1.0
     },
     mig29: {
       id: 'mig29',
       name: 'MiG-29 FULCRUM',
       callsign: 'FULCRUM 3-1',
+      isBomber: false,
+      secondaryType: 'missile',
       missileLabel: 'R-73',
+      cannonLabel: 'VULCAN',
       cruiseSpeed: 124,
       boostSpeed: 210,
       brakeSpeed: 62,
@@ -61,7 +78,67 @@
       missileReload: 2.9,
       flareCooldown: 3.6,
       cannonDmg: 15,
+      cannonCooldown: 0.085,
+      cannonHeatPerShot: 4.8,
+      cannonSpread: 0.012,
+      cannonSpeedAdd: 460,
       stealthLockMult: 0.95
+    },
+    b1b: {
+      id: 'b1b',
+      name: 'B-1B LANCER',
+      callsign: 'BONE 4-1',
+      isBomber: true,
+      secondaryType: 'bomb',
+      missileLabel: 'JDAM',
+      cannonLabel: '30MM GUN',
+      cruiseSpeed: 132,
+      boostSpeed: 228,
+      brakeSpeed: 64,
+      pitchRate: 1.42,
+      turnRate: 1.72,
+      rollSpeed: 3.2,
+      maxRoll: 0.86,
+      maxHull: 165,
+      maxMissiles: 8,
+      missileReload: 2.2,
+      bombDamage: 145,
+      bombRadius: 58,
+      flareCooldown: 4.6,
+      cannonDmg: 25,
+      cannonCooldown: 0.068,
+      cannonHeatPerShot: 3.1,
+      cannonSpread: 0.008,
+      cannonSpeedAdd: 540,
+      stealthLockMult: 0.88
+    },
+    b21: {
+      id: 'b21',
+      name: 'B-21 RAIDER',
+      callsign: 'RAIDER 5-1',
+      isBomber: true,
+      secondaryType: 'bomb',
+      missileLabel: 'GBU-57',
+      cannonLabel: '30MM GUN',
+      cruiseSpeed: 118,
+      boostSpeed: 194,
+      brakeSpeed: 58,
+      pitchRate: 1.52,
+      turnRate: 1.88,
+      rollSpeed: 3.5,
+      maxRoll: 0.88,
+      maxHull: 155,
+      maxMissiles: 6,
+      missileReload: 2.7,
+      bombDamage: 190,
+      bombRadius: 72,
+      flareCooldown: 4.2,
+      cannonDmg: 28,
+      cannonCooldown: 0.072,
+      cannonHeatPerShot: 3.3,
+      cannonSpread: 0.007,
+      cannonSpeedAdd: 560,
+      stealthLockMult: 0.45
     }
   };
 
@@ -265,6 +342,7 @@
         type: 'destroyer',
         mesh: 'destroyer',
         label: 'DESTROYER',
+        isGround: true,
         pos: [pos[0], 0, pos[2]],
         yaw: Math.random() * Math.PI * 2,
         pitch: 0,
@@ -280,11 +358,118 @@
         alive: true
       };
     }
+    if (type === 'tank') {
+      return {
+        type: 'tank',
+        mesh: 'tank',
+        label: 'ARMOR TANK',
+        isGround: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 13,
+        hp: Math.round(85 * hpScale),
+        maxHp: Math.round(85 * hpScale),
+        radius: 14,
+        score: 300,
+        fireTimer: 1.5 + Math.random() * 1.4,
+        missileTimer: 999,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'samSite') {
+      return {
+        type: 'samSite',
+        mesh: 'samSite',
+        label: 'SAM BATTERY',
+        isGround: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 4,
+        hp: Math.round(115 * hpScale),
+        maxHp: Math.round(115 * hpScale),
+        radius: 15,
+        score: 450,
+        fireTimer: 999,
+        missileTimer: 5.0 + Math.random() * 4.0,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'aaTurret') {
+      return {
+        type: 'aaTurret',
+        mesh: 'aaTurret',
+        label: 'AA FLAK',
+        isGround: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 0,
+        hp: Math.round(95 * hpScale),
+        maxHp: Math.round(95 * hpScale),
+        radius: 14,
+        score: 350,
+        fireTimer: 0.9 + Math.random() * 1.0,
+        missileTimer: 999,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'bunker') {
+      return {
+        type: 'bunker',
+        mesh: 'bunker',
+        label: 'CMD BUNKER',
+        isGround: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 0,
+        hp: Math.round(230 * hpScale),
+        maxHp: Math.round(230 * hpScale),
+        radius: 22,
+        score: 700,
+        fireTimer: 1.3 + Math.random() * 1.1,
+        missileTimer: 999,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'landBoss') {
+      return {
+        type: 'landBoss',
+        mesh: 'landBoss',
+        label: 'LAND DREADNOUGHT',
+        isGround: true,
+        isBoss: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 11,
+        hp: Math.round(760 * hpScale),
+        maxHp: Math.round(760 * hpScale),
+        radius: 36,
+        score: 3500,
+        fireTimer: 0.9,
+        missileTimer: 4.8,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
     // Airborne Command Fortress Boss
     return {
       type: 'boss',
       mesh: 'boss',
       label: 'COMMAND FORTRESS',
+      isBoss: true,
       pos: [pos[0], 250, pos[2]],
       yaw: Math.random() * Math.PI * 2,
       pitch: 0,
@@ -373,6 +558,79 @@
       if (e.missileTimer <= 0 && dist > 180 && dist < 1050) {
         e.missileTimer = 8.5 + Math.random() * 4.0;
         world.spawnEnemyMissile([e.pos[0], 14, e.pos[2]], [0, 0.7, 0], 24 * diff.dmgMult, true);
+      }
+    } else if (e.type === 'tank') {
+      e.yaw = M.wrapAngle(e.yaw + 0.08 * dt);
+      var tb = M.basisFromEuler(e.yaw, 0, 0);
+      e.pos[0] += tb.forward[0] * e.speed * dt;
+      e.pos[2] += tb.forward[2] * e.speed * dt;
+      e.pos[1] = 0;
+
+      // Steer gently back toward center if drifting out of sector
+      if (Math.hypot(e.pos[0], e.pos[2]) > 1450) {
+        e.yaw = Math.atan2(-e.pos[0], e.pos[2]);
+      }
+
+      e.fireTimer -= dt * diff.fireRateMult;
+      if (e.fireTimer <= 0 && dist < 720) {
+        e.fireTimer = 1.45 + Math.random() * 0.5;
+        var tankTurret = [e.pos[0], 5.5, e.pos[2]];
+        world.spawnBullet(tankTurret, Vec3.normalize(Vec3.sub(player.pos, tankTurret)), 280, 8 * diff.dmgMult, false);
+      }
+    } else if (e.type === 'samSite') {
+      e.yaw = M.wrapAngle(e.yaw + 0.04 * dt);
+      var sb = M.basisFromEuler(e.yaw, 0, 0);
+      e.pos[0] += sb.forward[0] * e.speed * dt;
+      e.pos[2] += sb.forward[2] * e.speed * dt;
+      e.pos[1] = 0;
+
+      e.missileTimer -= dt * diff.missileRateMult * player.spec.stealthLockMult;
+      if (e.missileTimer <= 0 && dist > 160 && dist < 1150) {
+        e.missileTimer = 8.2 + Math.random() * 3.8;
+        world.spawnEnemyMissile([e.pos[0], 9, e.pos[2]], [0, 0.85, 0], 23 * diff.dmgMult, true);
+      }
+    } else if (e.type === 'aaTurret') {
+      e.yaw = M.lerp(e.yaw, desiredYaw, Math.min(1, dt * 1.5));
+      e.pos[1] = 0;
+
+      e.fireTimer -= dt * diff.fireRateMult;
+      if (e.fireTimer <= 0 && dist < 840) {
+        e.fireTimer = 0.88 + Math.random() * 0.35;
+        var aaPos = [e.pos[0], 7.5, e.pos[2]];
+        world.spawnBullet(aaPos, Vec3.normalize(Vec3.sub(player.pos, aaPos)), 310, 8 * diff.dmgMult, false);
+      }
+    } else if (e.type === 'bunker') {
+      e.pos[1] = 0;
+      e.fireTimer -= dt * diff.fireRateMult;
+      if (e.fireTimer <= 0 && dist < 760) {
+        e.fireTimer = 1.25;
+        var bnkPos = [e.pos[0], 11, e.pos[2]];
+        world.spawnBullet(bnkPos, Vec3.normalize(Vec3.sub(player.pos, bnkPos)), 290, 9 * diff.dmgMult, false);
+      }
+    } else if (e.type === 'landBoss') {
+      // Mobile Land Dreadnought patrols the valley floor
+      e.yaw = M.wrapAngle(e.yaw + 0.06 * dt);
+      var lb = M.basisFromEuler(e.yaw, 0, 0);
+      e.pos[0] += lb.forward[0] * e.speed * dt;
+      e.pos[2] += lb.forward[2] * e.speed * dt;
+      e.pos[1] = 0;
+
+      if (Math.hypot(e.pos[0], e.pos[2]) > 1200) {
+        e.yaw = Math.atan2(-e.pos[0], e.pos[2]);
+      }
+
+      e.fireTimer -= dt * diff.fireRateMult;
+      if (e.fireTimer <= 0 && dist < 940) {
+        e.fireTimer = 0.72;
+        var tLeft = Vec3.add([e.pos[0], 14, e.pos[2]], Vec3.scale(lb.right, -8.5));
+        var tRight = Vec3.add([e.pos[0], 14, e.pos[2]], Vec3.scale(lb.right, 8.5));
+        world.spawnBullet(tLeft, Vec3.normalize(Vec3.sub(player.pos, tLeft)), 320, 9 * diff.dmgMult, false);
+        world.spawnBullet(tRight, Vec3.normalize(Vec3.sub(player.pos, tRight)), 320, 9 * diff.dmgMult, false);
+      }
+      e.missileTimer -= dt * diff.missileRateMult * player.spec.stealthLockMult;
+      if (e.missileTimer <= 0 && dist < 1200) {
+        e.missileTimer = 6.0;
+        world.spawnEnemyMissile([e.pos[0], 16, e.pos[2]], [0, 0.85, 0], 25 * diff.dmgMult, true);
       }
     } else if (e.type === 'boss') {
       // Airborne Command Fortress orbits high and unleashes barrages

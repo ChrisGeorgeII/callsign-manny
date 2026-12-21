@@ -220,6 +220,70 @@
     return b.build();
   }
 
+  // 4. B-1B LANCER (Supersonic variable-sweep heavy bomber, gunmetal charcoal, quad under-wing nacelles)
+  function buildB1B() {
+    var b = new MeshBuilder();
+    var body = [0.28, 0.31, 0.34];
+    var dark = [0.18, 0.20, 0.23];
+    var trim = [0.42, 0.45, 0.49];
+    var canopy = [0.14, 0.22, 0.30];
+    var exhaust = [1.0, 0.56, 0.16];
+
+    // Long needle nose + slender blended bomber fuselage
+    b.prismZ(-8.4, 0.14, 0.14, -4.6, 1.35, 0.92, -0.06, 0.02, trim);
+    b.prismZ(-4.6, 1.65, 1.05, 3.8, 1.85, 1.05, 0.02, 0.04, body);
+    b.prismZ(3.8, 1.75, 0.96, 6.8, 0.65, 0.52, 0.04, 0.12, dark);
+    // Nose chin stability vanes (B-1B signature)
+    b.mirrorWing([0.45, -6.4], [0.45, -5.6], [1.25, -5.9], [1.2, -5.5], -0.18, -0.24, 0.08, dark);
+    // Recessed flight-deck windows
+    b.prismZ(-5.2, 0.72, 0.24, -3.5, 1.15, 0.38, 0.42, 0.54, canopy);
+    // Swept variable-geometry wings (supersonic swept-back configuration)
+    b.mirrorWing([0.9, -1.6], [0.9, 2.2], [8.8, 3.1], [8.4, 4.35], 0.05, -0.12, 0.20, body);
+    // Wing root strakes
+    b.mirrorWing([0.8, -3.2], [0.9, -1.2], [2.4, -0.5], [2.4, 1.2], 0.02, 0.02, 0.24, trim);
+    // Twin under-wing paired engine nacelles (4 engines total)
+    b.box(-2.25, -0.46, 1.35, 1.15, 0.62, 4.2, dark);
+    b.box(2.25, -0.46, 1.35, 1.15, 0.62, 4.2, dark);
+    // Quad afterburner nozzles
+    b.box(-2.52, -0.46, 3.55, 0.38, 0.36, 0.45, exhaust);
+    b.box(-1.98, -0.46, 3.55, 0.38, 0.36, 0.45, exhaust);
+    b.box(1.98, -0.46, 3.55, 0.38, 0.36, 0.45, exhaust);
+    b.box(2.52, -0.46, 3.55, 0.38, 0.36, 0.45, exhaust);
+    // Tall swept vertical tail fin + mid-mounted cruciform horizontal stabilizers
+    b.triDouble([0, 0.45, 3.6], [0, 0.45, 6.5], [0, 3.35, 6.95], dark);
+    b.triDouble([0, 0.45, 3.6], [0, 3.35, 6.95], [0, 3.35, 5.45], dark);
+    b.mirrorWing([0.12, 4.9], [0.12, 6.55], [3.6, 6.4], [3.4, 7.2], 1.55, 1.48, 0.14, trim);
+    return b.build();
+  }
+
+  // 5. B-21 RAIDER (Next-gen stealth flying-wing bomber, pale ash-grey low-observable finish)
+  function buildB21() {
+    var b = new MeshBuilder();
+    var body = [0.60, 0.63, 0.67];
+    var light = [0.68, 0.71, 0.75];
+    var dark = [0.34, 0.37, 0.41];
+    var canopy = [0.12, 0.18, 0.24];
+    var exhaust = [0.30, 0.68, 0.92]; // Shielded low-observable exhaust glow
+
+    // Central blended lifting-body spine
+    b.prismZ(-5.0, 0.25, 0.14, -1.8, 3.2, 0.95, -0.04, 0.16, light);
+    b.prismZ(-1.8, 3.4, 0.98, 2.6, 2.8, 0.72, 0.16, 0.08, body);
+    b.prismZ(2.6, 2.6, 0.66, 4.4, 0.4, 0.18, 0.08, 0.0, dark);
+    // Flush angled stealth cockpit windows
+    b.prismZ(-3.3, 0.95, 0.22, -1.6, 1.55, 0.34, 0.46, 0.60, canopy);
+    // Recessed dorsal S-duct intakes
+    b.box(-1.55, 0.44, -0.5, 0.72, 0.30, 2.4, dark);
+    b.box(1.55, 0.44, -0.5, 0.72, 0.30, 2.4, dark);
+    // Swept flying-wing inner section (W-shaped trailing edge)
+    b.mirrorWing([1.2, -3.2], [1.2, 2.6], [5.2, 0.3], [4.6, 3.2], 0.08, 0.0, 0.38, body);
+    // Outer flying-wing panels
+    b.mirrorWing([4.8, 0.1], [4.4, 3.1], [9.8, 4.1], [9.2, 5.25], 0.0, -0.06, 0.20, light);
+    // Flush dorsal exhaust troughs
+    b.box(-1.35, 0.28, 2.2, 0.62, 0.14, 1.2, exhaust);
+    b.box(1.35, 0.28, 2.2, 0.62, 0.14, 1.2, exhaust);
+    return b.build();
+  }
+
   // ENEMY INTERCEPTOR (Dark crimson & charcoal bandit)
   function buildEnemyFighter() {
     var b = new MeshBuilder();
@@ -380,6 +444,197 @@
     return b.build();
   }
 
+  // =========================================================
+  // LEVEL 2: LAND TERRAIN, MESAS, BOMBS & GROUND UNITS
+  // =========================================================
+
+  // LAND TERRAIN TILE (Subdivided arid steppe/desert grid)
+  function buildLand() {
+    var b = new MeshBuilder();
+    var size = 5600;
+    var step = 280;
+    var half = size * 0.5;
+    var cA = [0.58, 0.48, 0.32];
+    var cB = [0.53, 0.44, 0.29];
+    var cC = [0.48, 0.45, 0.28];
+    for (var x = -half; x < half; x += step) {
+      for (var z = -half; z < half; z += step) {
+        var idx = Math.abs(Math.round(x / step) * 3 + Math.round(z / step) * 5) % 3;
+        var col = idx === 0 ? cA : (idx === 1 ? cB : cC);
+        b.quad(
+          [x, 0, z],
+          [x, 0, z + step],
+          [x + step, 0, z + step],
+          [x + step, 0, z],
+          col
+        );
+      }
+    }
+    return b.build();
+  }
+
+  // FLAT-TOPPED DESERT MESA / ROCKY PLATEAU
+  function buildMesa(seed) {
+    var b = new MeshBuilder();
+    var baseCol = [0.64, 0.50, 0.33];
+    var cliffCol = [0.54, 0.36, 0.24];
+    var capCol = [0.68, 0.54, 0.36];
+
+    var sides = 7;
+    var rBase = 1.0;
+    var rMid = 0.72;
+    var rTop = 0.58;
+    var hMid = 0.42;
+    var hTop = 1.0;
+
+    function ringPt(i, radius, y, jitter) {
+      var ang = (i / sides) * Math.PI * 2;
+      var j = 1.0 + Math.sin(ang * 3 + seed) * jitter;
+      return [Math.cos(ang) * radius * j, y, Math.sin(ang) * radius * j];
+    }
+
+    var centerTop = [0, hTop, 0];
+    for (var i = 0; i < sides; i++) {
+      var next = (i + 1) % sides;
+      var p0 = ringPt(i, rBase, 0.0, 0.14);
+      var p1 = ringPt(next, rBase, 0.0, 0.14);
+      var m0 = ringPt(i, rMid, hMid, 0.12);
+      var m1 = ringPt(next, rMid, hMid, 0.12);
+      var t0 = ringPt(i, rTop, hTop, 0.10);
+      var t1 = ringPt(next, rTop, hTop, 0.10);
+
+      b.quad(p0, m0, m1, p1, baseCol);
+      b.quad(m0, t0, t1, m1, cliffCol);
+      b.tri(t0, centerTop, t1, capCol);
+    }
+    return b.build();
+  }
+
+  // PRECISION GUIDED BOMB (JDAM / GBU-57)
+  function buildBomb() {
+    var b = new MeshBuilder();
+    var olive = [0.28, 0.33, 0.24];
+    var band = [0.96, 0.78, 0.16];
+    var fin = [0.20, 0.22, 0.24];
+    b.prismZ(-2.2, 0.12, 0.12, -1.2, 0.62, 0.62, 0, 0, band);
+    b.prismZ(-1.2, 0.66, 0.66, 1.4, 0.62, 0.62, 0, 0, olive);
+    b.prismZ(1.4, 0.60, 0.60, 2.2, 0.32, 0.32, 0, 0, fin);
+    b.box(0, 0, 1.75, 1.5, 0.08, 0.85, fin);
+    b.box(0, 0, 1.75, 0.08, 1.5, 0.85, fin);
+    return b.build();
+  }
+
+  // GROUND UNIT 1: MAIN BATTLE TANK
+  function buildTank() {
+    var b = new MeshBuilder();
+    var armor = [0.34, 0.36, 0.28];
+    var tread = [0.16, 0.17, 0.16];
+    var turret = [0.40, 0.42, 0.34];
+    var red = [0.85, 0.20, 0.16];
+
+    // Heavy treads
+    b.box(-3.6, 1.2, 0, 1.6, 2.4, 12.2, tread);
+    b.box(3.6, 1.2, 0, 1.6, 2.4, 12.2, tread);
+    // Sloped armored hull
+    b.prismZ(-6.4, 5.8, 1.8, -4.4, 6.2, 2.6, 1.6, 2.2, armor);
+    b.prismZ(-4.4, 6.2, 2.6, 5.8, 6.0, 2.4, 2.2, 2.2, armor);
+    // Turret + red tactical stripe
+    b.box(0, 4.3, -0.2, 4.6, 2.1, 5.6, turret);
+    b.box(0, 5.5, 0.4, 3.2, 0.5, 2.2, red);
+    // Main cannon barrel
+    b.box(0, 4.5, -6.2, 0.65, 0.65, 7.6, tread);
+    return b.build();
+  }
+
+  // GROUND UNIT 2: MOBILE SAM BATTERY
+  function buildSamSite() {
+    var b = new MeshBuilder();
+    var chassis = [0.30, 0.33, 0.28];
+    var dark = [0.18, 0.19, 0.20];
+    var tube = [0.76, 0.78, 0.72];
+    var red = [0.92, 0.22, 0.18];
+
+    // Heavy wheeled/tracked carrier
+    b.box(0, 1.8, 0, 6.4, 2.8, 13.5, chassis);
+    b.box(0, 3.8, -4.4, 5.6, 2.4, 3.8, dark);
+    // Angled quad SAM launch tubes
+    b.prismZ(-1.8, 5.0, 2.2, 5.2, 5.0, 2.2, 6.2, 3.6, tube);
+    b.box(0, 6.8, -1.6, 5.2, 1.2, 0.8, red);
+    // Tracking radar mast
+    b.box(0, 6.2, 3.2, 1.0, 4.2, 1.0, dark);
+    b.box(0, 8.6, 3.2, 4.6, 1.8, 0.6, red);
+    return b.build();
+  }
+
+  // GROUND UNIT 3: AA FLAK EMPLACEMENT
+  function buildAATurret() {
+    var b = new MeshBuilder();
+    var concrete = [0.50, 0.48, 0.44];
+    var gun = [0.24, 0.26, 0.28];
+    var red = [0.88, 0.22, 0.16];
+
+    // Fortified bunker ring base
+    b.box(0, 1.8, 0, 10.5, 3.6, 10.5, concrete);
+    b.box(0, 4.4, 0, 5.6, 2.4, 5.6, gun);
+    b.box(0, 5.8, 0, 3.6, 0.7, 3.6, red);
+    // Twin elevated flak barrels
+    b.prismZ(-6.0, 0.55, 0.55, -0.5, 0.7, 0.7, 7.6, 4.8, gun);
+    b.box(-1.1, 6.2, -3.2, 0.55, 0.55, 6.2, gun);
+    b.box(1.1, 6.2, -3.2, 0.55, 0.55, 6.2, gun);
+    return b.build();
+  }
+
+  // GROUND UNIT 4: COMMAND BUNKER / DEPOT
+  function buildBunker() {
+    var b = new MeshBuilder();
+    var concrete = [0.46, 0.45, 0.42];
+    var steel = [0.26, 0.29, 0.33];
+    var core = [0.96, 0.34, 0.14];
+
+    // Massive reinforced concrete base
+    b.prismZ(-13, 18, 5.5, 13, 18, 5.5, 2.75, 2.75, concrete);
+    b.box(0, 7.0, 0, 13.5, 3.6, 15.0, steel);
+    // Glowing command vents & radar dome
+    b.box(0, 9.8, -3.5, 5.5, 2.8, 5.5, core);
+    b.box(-7.5, 6.4, 4.0, 2.2, 2.2, 6.0, core);
+    b.box(7.5, 6.4, 4.0, 2.2, 2.2, 6.0, core);
+    // Comms tower
+    b.box(0, 12.6, 4.2, 1.4, 6.4, 1.4, steel);
+    b.box(0, 15.6, 4.2, 6.2, 0.9, 0.9, core);
+    return b.build();
+  }
+
+  // LEVEL 2 BOSS: LAND DREADNOUGHT (Massive mobile armored fortress)
+  function buildLandBoss() {
+    var b = new MeshBuilder();
+    var armor = [0.22, 0.24, 0.26];
+    var plate = [0.36, 0.38, 0.40];
+    var tread = [0.13, 0.14, 0.15];
+    var core = [1.0, 0.24, 0.14];
+
+    // Quad giant armored caterpillar treads
+    b.box(-14.5, 3.0, -10, 5.2, 6.0, 18, tread);
+    b.box(14.5, 3.0, -10, 5.2, 6.0, 18, tread);
+    b.box(-14.5, 3.0, 11, 5.2, 6.0, 18, tread);
+    b.box(14.5, 3.0, 11, 5.2, 6.0, 18, tread);
+    // Central armored hull
+    b.prismZ(-25, 16, 6.0, -14, 24, 9.0, 4.8, 6.4, plate);
+    b.prismZ(-14, 25, 9.2, 21, 23, 8.6, 6.4, 6.2, armor);
+    // Upper command citadel
+    b.box(0, 13.0, -2, 14.0, 5.6, 18.0, plate);
+    b.box(0, 17.5, 1, 8.0, 4.0, 8.5, armor);
+    // Twin heavy AA/railgun turrets
+    b.box(-8.5, 11.8, -14, 4.6, 3.0, 6.5, core);
+    b.box(8.5, 11.8, -14, 4.6, 3.0, 6.5, core);
+    b.box(-8.5, 12.6, -21, 1.1, 1.1, 10.5, tread);
+    b.box(8.5, 12.6, -21, 1.1, 1.1, 10.5, tread);
+    // Glowing reactor cores & SAM bays
+    b.box(0, 20.6, 1, 5.0, 2.4, 5.0, core);
+    b.box(-11.5, 11.2, 12, 4.2, 3.4, 7.2, core);
+    b.box(11.5, 11.2, 12, 4.2, 3.4, 7.2, core);
+    return b.build();
+  }
+
   // AIM-9 / R-73 MISSILE
   function buildMissile() {
     var b = new MeshBuilder();
@@ -415,15 +670,26 @@
         f22: buildF22(),
         f15ex: buildF15EX(),
         mig29: buildMiG29(),
+        b1b: buildB1B(),
+        b21: buildB21(),
         enemyFighter: buildEnemyFighter(),
         bomber: buildBomber(),
         destroyer: buildDestroyer(),
         boss: buildBossFortress(),
+        tank: buildTank(),
+        samSite: buildSamSite(),
+        aaTurret: buildAATurret(),
+        bunker: buildBunker(),
+        landBoss: buildLandBoss(),
         islandA: buildIsland(1.3),
         islandB: buildIsland(4.7),
+        mesaA: buildMesa(2.1),
+        mesaB: buildMesa(5.4),
         cloud: buildCloud(),
         ocean: buildOcean(),
+        land: buildLand(),
         missile: buildMissile(),
+        bomb: buildBomb(),
         tracer: buildTracer(),
         particle: buildOctahedron()
       };

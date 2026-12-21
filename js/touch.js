@@ -19,7 +19,9 @@
     this.btnPause = document.getElementById('touch-btn-pause');
     this.btnCam = document.getElementById('touch-btn-cam');
 
+    this.mslMain = this.btnMissile ? this.btnMissile.querySelector('.t-main') : null;
     this.mslSub = document.getElementById('touch-msl-sub');
+    this.fireSub = this.btnFire ? this.btnFire.querySelector('.t-sub') : null;
     this.flareSub = document.getElementById('touch-flare-sub');
 
     this.enabled = false;
@@ -229,13 +231,22 @@
   TouchControls.prototype.updateUI = function (player) {
     if (!this.visible || !player) return;
 
-    var isLocked = !!(player.lockTarget && player.lockProgress >= 1.0);
+    var isBomber = player.spec.secondaryType === 'bomb';
+    var isReadyGlow = isBomber
+      ? !!this.game.ccipOnTarget
+      : !!(player.lockTarget && player.lockProgress >= 1.0);
     if (this.btnMissile) {
-      this.btnMissile.classList.toggle('locked', isLocked && player.missiles > 0);
+      this.btnMissile.classList.toggle('locked', isReadyGlow && player.missiles > 0);
       this.btnMissile.classList.toggle('empty', player.missiles <= 0);
     }
+    if (this.mslMain) {
+      this.mslMain.textContent = isBomber ? 'BMB' : 'MSL';
+    }
     if (this.mslSub) {
-      this.mslSub.textContent = isLocked && player.missiles > 0 ? 'LOCK' : (player.missiles + 'x');
+      this.mslSub.textContent = isReadyGlow && player.missiles > 0 ? (isBomber ? 'DROP' : 'LOCK') : (player.missiles + 'x');
+    }
+    if (this.fireSub) {
+      this.fireSub.textContent = player.spec.cannonLabel || 'VULCAN';
     }
 
     if (this.btnFlare) {

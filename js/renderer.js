@@ -107,6 +107,7 @@
 
     // Daylight ocean archipelago sky & fog color
     this.skyColor = [0.46, 0.74, 0.95];
+    this.lightDir = [0.48, 0.78, 0.39];
     gl.clearColor(this.skyColor[0], this.skyColor[1], this.skyColor[2], 1.0);
 
     // Upload all procedural meshes
@@ -165,6 +166,16 @@
     this.aspect = w / Math.max(h, 1);
   };
 
+  Renderer.prototype.setAtmosphere = function (skyColor, lightDir) {
+    if (skyColor) {
+      this.skyColor = skyColor.slice();
+      this.gl.clearColor(this.skyColor[0], this.skyColor[1], this.skyColor[2], 1.0);
+    }
+    if (lightDir) {
+      this.lightDir = lightDir.slice();
+    }
+  };
+
   Renderer.prototype.beginFrame = function (camPos, camTarget, camUp, fovDeg) {
     var gl = this.gl;
     this.camPos = camPos;
@@ -176,7 +187,7 @@
 
     gl.uniformMatrix4fv(this.loc.uViewProj, false, this.viewProj);
     gl.uniform3fv(this.loc.uCamPos, camPos);
-    gl.uniform3f(this.loc.uLightDir, 0.48, 0.78, 0.39);
+    gl.uniform3f(this.loc.uLightDir, this.lightDir[0], this.lightDir[1], this.lightDir[2]);
     gl.uniform3fv(this.loc.uFogColor, this.skyColor);
     gl.uniform1f(this.loc.uFogStart, 650.0);
     gl.uniform1f(this.loc.uFogEnd, 2800.0);

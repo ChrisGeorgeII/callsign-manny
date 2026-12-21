@@ -12,23 +12,27 @@
 
 ## Features
 
-- **3 Playable Fighter Jets** with distinct flight models, loadouts, and procedural low-poly 3D models.
+- **5 Playable Aircraft (3 Fighters + 2 Heavy Bombers)** — F-22 Raptor, F-15EX Eagle II, MiG-29 Fulcrum, plus the **B-1B Lancer** and **B-21 Raider** bombers with precision-guided bombs (replacing missiles), CCIP ground bomb sight, and upgraded 30mm autocannon stats.
+- **2 Distinct Combat Levels**:
+  - **Level 1 — Archipelago (Air / Sea)**: Classic dogfighting over the ocean and volcanic islands against enemy interceptors, heavy bombers, naval destroyers, and the Airborne Command Fortress boss.
+  - **Level 2 — Iron Frontier (Land Assault)**: Overland desert/mesa theater packed with ground units — Armored Tanks, Mobile SAM Batteries, AA Flak Emplacements, Reinforced Command Bunkers, and the **Iron Dreadnought** mobile ground fortress boss.
 - **First-Person Cockpit & Third-Person Chase Cameras** — swap mid-flight anytime (`V` on desktop, `1ST/3RD` button on mobile).
-- **Playable Completely Muted** — visual center-reticle missile lock ring & `MISSILE LOCKED — FIRE!` banner, gun lead pipper, pulsing red screen-edge strobe for incoming missiles, and high-contrast target brackets.
-- **Escalating Combat Waves** — Air Superiority interceptors, Heavy Bomber formations, Naval Guided-Missile Destroyers, and the **Airborne Command Fortress** boss fight (plus endless waves & saved high scores).
-- **Tactical Flight & Weapon Physics** — solid low-poly volcanic islands with terrain & mid-air collision damage, 10-second rocket fuel on homing missiles, decoy flares, and 3 difficulty presets (`ROOKIE`, `VETERAN`, `ACE`).
+- **Playable Completely Muted** — visual center-reticle lock ring & `LOCKED — FIRE/DROP!` banner, CCIP bomb-impact reticle, gun lead pipper, pulsing red screen-edge strobe for incoming missiles, and high-contrast target brackets.
+- **Tactical Flight & Weapon Physics** — solid low-poly islands & desert mesas with terrain collision, splash-damage JDAM / GBU-57 bombs, 10-second rocket fuel on homing missiles, decoy flares, and 3 difficulty presets (`ROOKIE`, `VETERAN`, `ACE`).
 - **4K & Mobile Ready** — proportional HUD scaling up to `3840×2160`, compact phone menus, and an auto-enabled multi-touch flight stick + combat button pad.
-- **Procedural Web Audio Synth** — turbine/afterburner bed, Vulcan cannon, missile lock/launch, flares, and explosions with zero external audio files.
+- **Procedural Web Audio Synth** — turbine/afterburner bed, Vulcan & 30mm cannons, bomb release whistle, missile lock/launch, flares, and explosions with zero external audio files.
 
 ---
 
 ## Playable Aircraft
 
-| Aircraft | Role | Missiles | Specialty |
-| --- | --- | --- | --- |
-| **F-22 Raptor** | Stealth Dominance | 5× AIM-9X | Balanced speed & agility; stealth coating slows enemy missile locks |
-| **F-15EX Eagle II** | Heavy Strike | 6× AIM-9X | Highest top speed, heaviest armor, and hardest-hitting Vulcan cannon |
-| **MiG-29 Fulcrum** | Agile Dogfighter | 4× R-73 | Tightest turn rate, fastest barrel rolls, and quickest flare recharge |
+| Aircraft | Role | Secondary Weapon | Basic Gun | Specialty |
+| --- | --- | --- | --- | --- |
+| **F-22 Raptor** | Stealth Fighter | 5× AIM-9X Missiles | Vulcan | Balanced speed & agility; stealth coating slows enemy missile locks |
+| **F-15EX Eagle II** | Heavy Fighter | 6× AIM-9X Missiles | Heavy Vulcan | Highest top speed, strong armor, and heavy cannon punch |
+| **MiG-29 Fulcrum** | Agile Dogfighter | 4× R-73 Missiles | Vulcan | Tightest turn rate, fastest barrel rolls, and quickest flare recharge |
+| **B-1B Lancer** | Supersonic Bomber | 8× JDAM Bombs | Upgraded 30mm | Supersonic heavy bomber; area-blast bombs + rapid, low-heat 30mm gun |
+| **B-21 Raider** | Stealth Bomber | 6× GBU-57 Bombs | Elite 30mm | Flying-wing stealth bomber; massive splash bombs + elite 30mm gun |
 
 ---
 

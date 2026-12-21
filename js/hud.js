@@ -135,6 +135,11 @@
     // 2. 3D-Projected Target Brackets, Gun Lead Pip & Off-Screen Chevrons
     this._drawTargets(ctx, w, h, state);
 
+    // 2b. CCIP Bomb Sight for Bombers (B-1B Lancer / B-21 Raider)
+    if (state.ccipPos && player && player.spec.secondaryType === 'bomb') {
+      this._drawCCIPSight(ctx, w, h, cx, cy, state);
+    }
+
     // 3. Center Boresight + Mouse Aim Reticle + Hit Marker
     this._drawCrosshair(ctx, cx, cy, state);
 
@@ -318,8 +323,11 @@
       );
 
       // Clear status badge directly under the boresight
+      var isBomber = player.spec.secondaryType === 'bomb';
       var lockMsg = isLocked
-        ? (hasMsl ? '● MISSILE LOCKED — FIRE! ●' : 'LOCKED — RELOADING MSL')
+        ? (hasMsl
+          ? (isBomber ? '● BOMB LOCKED — DROP! ●' : '● MISSILE LOCKED — FIRE! ●')
+          : (isBomber ? 'LOCKED — RELOADING BMB' : 'LOCKED — RELOADING MSL'))
         : ('LOCKING ' + Math.round(prog * 100) + '%');
       ctx.font = this._font(isLocked ? 12 : 10, true);
       var lw = ctx.measureText(lockMsg).width + 16 * s;
@@ -338,6 +346,64 @@
       ctx.fillStyle = isLocked ? '#ffffff' : '#ffd147';
       ctx.fillText(lockMsg, cx, ly);
     }
+  };
+
+  HUD.prototype._drawCCIPSight = function (ctx, w, h, cx, cy, state) {
+    var s = this.scale;
+    var p = M.worldToScreen(state.ccipPos, state.viewProj, w, h);
+    if (!p.visible) return;
+
+    var onTarget = !!state.ccipOnTarget;
+    var hasBombs = state.player && state.player.missiles > 0;
+    var sightCol = (onTarget && hasBombs) ? '#ff4030' : '#ffb800';
+    var lineCol = (onTarget && hasBombs) ? 'rgba(255, 64, 48, 0.82)' : 'rgba(255, 184, 0, 0.72)';
+
+    // Curved 3D-projected ballistic drop trajectory arc
+    ctx.save();
+    ctx.setLineDash([6 * s, 5 * s]);
+    ctx.beginPath();
+    var started = false;
+    var trail = state.ccipTrail;
+    if (trail && trail.length > 1) {
+      for (var i = 0; i < trail.length; i++) {
+        var sp = M.worldToScreen(trail[i], state.viewProj, w, h);
+        if (sp.behind) continue;
+        if (!started) {
+          ctx.moveTo(sp.x, sp.y);
+          started = true;
+        } else {
+          ctx.lineTo(sp.x, sp.y);
+        }
+      }
+    }
+    if (!started) {
+      ctx.moveTo(cx, cy + 24 * s);
+      ctx.lineTo(p.x, p.y - 16 * s);
+    }
+    this._strokeOutlined(ctx, lineCol, 2.0 * s, 'rgba(4, 10, 16, 0.45)');
+    ctx.restore();
+
+    // CCIP ground impact reticle ring + cross
+    var r = (onTarget && hasBombs ? 20 : 16) * s;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.moveTo(p.x - r - 6 * s, p.y); ctx.lineTo(p.x - r + 4 * s, p.y);
+    ctx.moveTo(p.x + r - 4 * s, p.y); ctx.lineTo(p.x + r + 6 * s, p.y);
+    ctx.moveTo(p.x, p.y - r - 6 * s); ctx.lineTo(p.x, p.y - r + 4 * s);
+    ctx.moveTo(p.x, p.y + r - 4 * s); ctx.lineTo(p.x, p.y + r + 6 * s);
+    this._strokeOutlined(ctx, sightCol, (onTarget && hasBombs ? 2.8 : 2.2) * s);
+
+    // Center impact dot
+    ctx.fillStyle = onTarget ? '#ffffff' : '#ff5042';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.8 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // CCIP label
+    ctx.font = this._font(onTarget && hasBombs ? 11 : 10, true);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = (onTarget && hasBombs) ? '#ff5548' : '#ffd147';
+    ctx.fillText((onTarget && hasBombs) ? 'DROP — IN BLAST ZONE' : ('CCIP ' + state.player.spec.missileLabel), p.x, p.y + r + 14 * s);
   };
 
   HUD.prototype._drawCompassAndHeader = function (ctx, w, player, state) {
@@ -360,8 +426,8 @@
     ctx.textAlign = 'center';
     ctx.fillText('HDG ' + String(deg).padStart(3, '0') + '°', cx, m + ch * 0.5);
 
-    // Top-left Wave & Bandits
-    var lw = 225 * s;
+    // Top-left Level, Wave & Targets
+    var lw = 258 * s;
     var lh = 52 * s;
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(6, 14, 22, 0.70)';
@@ -370,9 +436,9 @@
     ctx.strokeRect(m, m, lw, lh);
     ctx.font = this._font(12, true);
     ctx.fillStyle = '#38e8ff';
-    ctx.fillText('WAVE ' + state.wave + ' // ' + state.waveTitle, m + 10 * s, m + 17 * s);
+    ctx.fillText('L' + (state.level || 1) + ' W' + state.wave + ' // ' + state.waveTitle, m + 10 * s, m + 17 * s);
     ctx.fillStyle = '#eef8f3';
-    ctx.fillText('BANDITS LEFT: ' + state.enemies.length, m + 10 * s, m + 37 * s);
+    ctx.fillText((state.level === 2 ? 'TARGETS LEFT: ' : 'BANDITS LEFT: ') + state.enemies.length, m + 10 * s, m + 37 * s);
 
     // Top-right Score & Difficulty
     var rw = 215 * s;
@@ -451,9 +517,9 @@
       var isLocked = isLockTarget && player.lockProgress >= 1.0;
 
       if (p.visible) {
-        var r = (e.type === 'boss' ? 34 : (e.type === 'fighter' ? 20 : 26)) * s;
+        var r = (e.isBoss ? 34 : (e.type === 'fighter' ? 20 : 25)) * s;
         var arm = Math.max(7 * s, r * 0.36);
-        var col = isLocked ? '#ff2d20' : (isLockTarget ? '#ffb800' : (e.type === 'boss' ? '#ff3b7a' : '#39ff14'));
+        var col = isLocked ? '#ff2d20' : (isLockTarget ? '#ffb800' : (e.isBoss ? '#ff3b7a' : (e.isGround ? '#ffb800' : '#39ff14')));
         var lw = (isLocked ? 3.4 : (isLockTarget ? 2.8 : 2.5)) * s;
 
         // Subtle target interior highlight when acquiring/locked
@@ -520,7 +586,18 @@
         }
 
         // High-contrast dark pill label + distance
-        var tag = e.type === 'boss' ? 'BOSS' : (e.type === 'bomber' ? 'BMB' : (e.type === 'destroyer' ? 'DDG' : 'FTR'));
+        var tagMap = {
+          boss: 'BOSS',
+          landBoss: 'BOSS',
+          bomber: 'BMB',
+          destroyer: 'DDG',
+          tank: 'TNK',
+          samSite: 'SAM',
+          aaTurret: 'AAA',
+          bunker: 'BNK',
+          fighter: 'FTR'
+        };
+        var tag = tagMap[e.type] || 'TGT';
         var labelText = isLocked ? 'LOCK [' + dist + 'm]' : (tag + ' ' + dist + 'm');
         ctx.font = this._font(11, true);
         var tw = ctx.measureText(labelText).width + 10 * s;
@@ -528,22 +605,22 @@
         var ly = p.y + r + 13 * s;
         ctx.fillStyle = isLocked ? 'rgba(48, 6, 8, 0.85)' : 'rgba(5, 12, 18, 0.76)';
         ctx.fillRect(p.x - tw * 0.5, ly - th * 0.5, tw, th);
-        ctx.strokeStyle = isLocked ? '#ff2d20' : 'rgba(57, 255, 20, 0.45)';
+        ctx.strokeStyle = isLocked ? '#ff2d20' : (e.isGround ? 'rgba(255, 184, 0, 0.55)' : 'rgba(57, 255, 20, 0.45)');
         ctx.lineWidth = 1.1 * s;
         ctx.strokeRect(p.x - tw * 0.5, ly - th * 0.5, tw, th);
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = isLocked ? '#ff5548' : (isLockTarget ? '#ffd147' : '#6bff50');
+        ctx.fillStyle = isLocked ? '#ff5548' : (isLockTarget || e.isGround ? '#ffd147' : '#6bff50');
         ctx.fillText(labelText, p.x, ly);
 
         // Enemy HP bar (clearer & wider)
         if (e.hp < e.maxHp || e.type !== 'fighter') {
-          var bw = (e.type === 'boss' ? 62 : 44) * s;
+          var bw = (e.isBoss ? 62 : 44) * s;
           var bh = 6 * s;
           var by = p.y - r - 12 * s;
           ctx.fillStyle = 'rgba(4, 8, 12, 0.84)';
           ctx.fillRect(p.x - bw * 0.5 - 1 * s, by - 1 * s, bw + 2 * s, bh + 2 * s);
-          ctx.fillStyle = e.type === 'boss' ? '#ff2d20' : '#ffb000';
+          ctx.fillStyle = e.isBoss ? '#ff2d20' : '#ffb000';
           ctx.fillRect(p.x - bw * 0.5, by, bw * Math.max(0, e.hp / e.maxHp), bh);
         }
       } else {
@@ -607,7 +684,7 @@
   HUD.prototype._drawBossBar = function (ctx, w, enemies) {
     var boss = null;
     for (var i = 0; i < enemies.length; i++) {
-      if (enemies[i].type === 'boss' && enemies[i].alive) {
+      if (enemies[i].isBoss && enemies[i].alive) {
         boss = enemies[i];
         break;
       }
@@ -629,7 +706,8 @@
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.font = this._font(12, true);
-    ctx.fillText('AIRBORNE COMMAND FORTRESS  ' + Math.ceil((boss.hp / boss.maxHp) * 100) + '%', w * 0.5, y + bh * 0.5);
+    var bossTitle = boss.type === 'landBoss' ? 'IRON DREADNOUGHT' : 'AIRBORNE COMMAND FORTRESS';
+    ctx.fillText(bossTitle + '  ' + Math.ceil((boss.hp / boss.maxHp) * 100) + '%', w * 0.5, y + bh * 0.5);
   };
 
   HUD.prototype._drawRadar = function (ctx, h, player, enemies, missiles) {
@@ -707,10 +785,10 @@
       }
 
       var isLocked = (player.lockTarget === e);
-      var col = e.type === 'destroyer' ? '#ffb800' : (e.type === 'boss' ? '#ff2a85' : '#ff3b30');
-      var sz = (e.type === 'boss' ? 6.5 : (e.type === 'fighter' ? 4.4 : 5.2)) * s;
+      var col = e.isBoss ? '#ff2a85' : (e.isGround ? '#ffb800' : '#ff3b30');
+      var sz = (e.isBoss ? 6.5 : (e.type === 'fighter' ? 4.4 : 5.2)) * s;
 
-      if (e.type === 'boss' || isLocked) {
+      if (e.isBoss || isLocked) {
         ctx.strokeStyle = isLocked ? '#ffffff' : '#ff2a85';
         ctx.lineWidth = 1.6 * s;
         ctx.beginPath();
@@ -803,22 +881,23 @@
     ctx.fillStyle = hullPct < 0.3 ? '#ff3b30' : (hullPct < 0.6 ? '#ffb000' : '#39ff14');
     ctx.fillRect(barX, y + 34 * s, barW * hullPct, 10 * s);
 
-    // Vulcan Gun Heat
+    // Autocannon Heat (Vulcan or 30mm Heavy Gun)
     ctx.fillStyle = player.gunOverheated ? '#ff3b30' : '#eef8f3';
-    ctx.fillText(player.gunOverheated ? 'OVERHEAT' : 'VULCAN', x + 12 * s, y + 62 * s);
+    ctx.fillText(player.gunOverheated ? 'OVERHEAT' : (player.spec.cannonLabel || 'VULCAN'), x + 12 * s, y + 62 * s);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(barX, y + 57 * s, barW, 9 * s);
-    ctx.fillStyle = player.gunOverheated ? '#ff3b30' : '#ffb000';
+    ctx.fillStyle = player.gunOverheated ? '#ff3b30' : (player.spec.isBomber ? '#38e8ff' : '#ffb000');
     ctx.fillRect(barX, y + 57 * s, barW * (player.gunHeat / 100), 9 * s);
 
-    // Missiles
+    // Missiles or Bombs
+    var isBombLoadout = player.spec.secondaryType === 'bomb';
     ctx.fillStyle = '#eef8f3';
     ctx.fillText(player.spec.missileLabel, x + 12 * s, y + 84 * s);
     var slotStep = Math.min(22 * s, barW / Math.max(player.spec.maxMissiles, 1));
-    var slotW = Math.max(10 * s, slotStep - 5 * s);
+    var slotW = Math.max(8 * s, slotStep - 4 * s);
     for (var i = 0; i < player.spec.maxMissiles; i++) {
       var mx = barX + i * slotStep;
-      ctx.fillStyle = i < player.missiles ? '#39ff14' : 'rgba(255,255,255,0.18)';
+      ctx.fillStyle = i < player.missiles ? (isBombLoadout ? '#ffb800' : '#39ff14') : 'rgba(255,255,255,0.18)';
       ctx.fillRect(mx, y + 79 * s, slotW, 9 * s);
     }
 

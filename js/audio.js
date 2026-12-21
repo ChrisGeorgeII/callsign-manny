@@ -101,23 +101,44 @@
     if (this._warnBeepTimer > 0) this._warnBeepTimer -= dt;
   };
 
-  SoundEngine.prototype.playCannon = function () {
+  SoundEngine.prototype.playCannon = function (isHeavy) {
     if (!this.ctx || this.muted) return;
     var t = this.ctx.currentTime;
 
     var osc = this.ctx.createOscillator();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(195 + Math.random() * 25, t);
-    osc.frequency.exponentialRampToValueAtTime(55, t + 0.055);
+    var baseFreq = isHeavy ? 145 : 195;
+    osc.frequency.setValueAtTime(baseFreq + Math.random() * 22, t);
+    osc.frequency.exponentialRampToValueAtTime(isHeavy ? 40 : 55, t + (isHeavy ? 0.075 : 0.055));
 
     var g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.22, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    g.gain.setValueAtTime(isHeavy ? 0.27 : 0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (isHeavy ? 0.08 : 0.06));
 
     osc.connect(g);
     g.connect(this.master);
     osc.start(t);
-    osc.stop(t + 0.065);
+    osc.stop(t + (isHeavy ? 0.085 : 0.065));
+  };
+
+  SoundEngine.prototype.playBombDrop = function () {
+    if (!this.ctx || this.muted) return;
+    var t = this.ctx.currentTime;
+
+    // Bomb bay release thump + falling whistle
+    var osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(160, t + 0.42);
+
+    var g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(t);
+    osc.stop(t + 0.48);
   };
 
   SoundEngine.prototype.playMissileLaunch = function () {
