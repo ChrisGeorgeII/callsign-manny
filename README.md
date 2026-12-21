@@ -12,14 +12,14 @@
 
 ## Features
 
-- **5 Playable Aircraft (3 Fighters + 2 Heavy Bombers)** — F-22 Raptor, F-15EX Eagle II, MiG-29 Fulcrum, plus the **B-1B Lancer** and **B-21 Raider** bombers with free-fall ballistic bombs (replacing missiles), a curved 3D CCIP trajectory bomb sight, and upgraded 30mm autocannon stats.
+- **9 Playable Aircraft (Fighters, Multirole, CAS, Naval Striker & Heavy Bombers)** — F-22 Raptor, F-15EX Eagle II, MiG-29 Fulcrum, **F-16C Falcon** (multirole with selectable AA / Bomb / Cruise loadouts), **A-10C Warthog** (Close Air Support with auto-firing GAU-8 30mm & AGM-65 Mavericks), **F/A-18F Super Hornet** (Naval Cruise Striker with AGM-84 Harpoon anti-ship missiles), **F-35 Lightning II** (stealth multirole with all 3 loadouts), plus the **B-1B Lancer** and **B-21 Raider** heavy bombers.
 - **2 Distinct Combat Levels**:
   - **Level 1 — Archipelago (Air / Sea)**: Classic dogfighting over the ocean and volcanic islands against enemy interceptors, heavy bombers, naval destroyers, and the Airborne Command Fortress boss.
   - **Level 2 — Iron Frontier (Land Assault)**: Overland desert/mesa theater packed with ground units — Armored Tanks, Mobile SAM Batteries, AA Flak Emplacements, Reinforced Command Bunkers, and the **Iron Dreadnought** mobile ground fortress boss.
 - **First-Person Cockpit & Third-Person Chase Cameras** — swap mid-flight anytime (`V` on keyboard, `Y` on controller, or `1ST/3RD` button on mobile).
 - **USB / Bluetooth Controller & Steam Machine Ready** — plug-and-play Web Gamepad API support for Xbox, PlayStation, Nintendo, and SteamOS / Steam Virtual Gamepads (with radial deadzone, active-slot auto-switching, Linux `evdev` fallback, dual-rumble haptics, and full menu navigation).
 - **Playable Completely Muted** — visual center-reticle missile lock ring & `MISSILE LOCKED — FIRE!` banner (fighters), curved 3D CCIP bomb trajectory & `DROP — IN BLAST ZONE` cue (bombers), gun lead pipper, pulsing red screen-edge strobe for incoming missiles, and high-contrast target brackets.
-- **Tactical Flight & Weapon Physics** — solid low-poly islands & desert mesas with terrain collision, splash-damage free-fall JDAM / GBU-57 bombs, 10-second rocket fuel on homing missiles, decoy flares, and 3 difficulty presets (`ROOKIE`, `VETERAN`, `ACE`).
+- **Tactical Flight & Weapon Physics** — solid low-poly islands & desert mesas with terrain collision, splash-damage free-fall JDAM / GBU-57 bombs, surface-prioritizing Cruise Missiles & AGM-65 Mavericks, 10-second rocket fuel on homing missiles, decoy flares, **smart Auto-Fire guns** (toggleable in Flight Systems, built-in on the A-10C, and auto-enabled on `EASY`), and 4 difficulty presets (`EASY`, `ROOKIE`, `VETERAN`, `ACE`).
 - **4K & Mobile Ready** — proportional HUD scaling up to `3840×2160`, compact phone menus, and an auto-enabled multi-touch flight stick + combat button pad.
 - **Procedural Web Audio Synth** — turbine/afterburner bed, Vulcan & 30mm cannons, bomb release whistle, missile lock/launch, flares, and explosions with zero external audio files.
 
@@ -32,6 +32,10 @@
 | **F-22 Raptor** | Stealth Fighter | 5× AIM-9X Missiles | Vulcan | Balanced speed & agility; stealth coating slows enemy missile locks |
 | **F-15EX Eagle II** | Heavy Fighter | 6× AIM-9X Missiles | Heavy Vulcan | Highest top speed, strong armor, and heavy cannon punch |
 | **MiG-29 Fulcrum** | Agile Dogfighter | 4× R-73 Missiles | Vulcan | Tightest turn rate, fastest barrel rolls, and quickest flare recharge |
+| **F-16C Falcon** | Multirole Fighter | Selectable (`AIM-9X` / `JDAM` / `AGM-84`) | Vulcan | Flexible multirole loadout selector in the Hangar; heavier ordnance reduces speed & agility |
+| **A-10C Warthog** | Close Air Support | 6× AGM-65 Mavericks | GAU-8 30mm | Slow, heavily armored tank-buster; built-in auto-firing GAU-8 30mm cannon on any difficulty |
+| **F/A-18F Super Hornet** | Naval Cruise Striker | 6× AGM-84 Harpoons | Vulcan | Long-range splash Cruise Missiles with heavy bonus damage to naval destroyers & ground units |
+| **F-35 Lightning II** | Stealth Multirole | Selectable (`AIM-120` / `JDAM-ER` / `JASSM`) | 25mm GAU | Elite 5th-gen stealth multirole with all 3 loadouts and minimal mobility penalty |
 | **B-1B Lancer** | Supersonic Bomber | 8× JDAM Bombs | Upgraded 30mm | Supersonic heavy bomber; area-blast bombs + rapid, low-heat 30mm gun |
 | **B-21 Raider** | Stealth Bomber | 6× GBU-57 Bombs | Elite 30mm | Flying-wing stealth bomber; massive splash bombs + elite 30mm gun |
 
@@ -53,7 +57,7 @@
 | **Swap Camera (1st / 3rd)** | `V` | — | `Y` |
 | **Pause / Settings** | `Esc` or `P` | — | `Start` / `Menu` |
 
-> **Controller Tip:** Plug in your USB Xbox controller (or pair via Bluetooth) and press any button while the game window is focused. In the Hangar, use `Left Stick`, `D-Pad`, or `LB`/`RB` to pick an aircraft, `Y` to switch levels, `X` to cycle difficulty, and `A` or `Start` to launch (and `B` on Pause/Debrief to return to the Hangar).
+> **Controller Tip:** Plug in your USB Xbox controller (or pair via Bluetooth) and press any button while the game window is focused. In the Hangar, use `Left Stick`, `D-Pad`, or `LB`/`RB` to pick an aircraft, `B` to cycle multirole loadouts (F-16C / F-35), `Y` to switch levels, `X` to cycle difficulty, and `A` or `Start` to launch (and `B` on Pause/Debrief to return to the Hangar).
 
 #### Steam Machine / SteamOS (Google Chrome)
 
