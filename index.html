@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#070d14">
   <title>CALLSIGN: MANY — 3D Tactical Jet Combat</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div id="game-container">
@@ -193,18 +193,19 @@
         </section>
 
         <section class="controls-strip">
-          <span><kbd>W/S</kbd> or <kbd>Mouse</kbd> Pitch</span>
-          <span><kbd>A/D</kbd> or <kbd>Mouse</kbd> Bank Turn</span>
-          <span><kbd>SHIFT</kbd> / <kbd>MB5</kbd> Afterburner</span>
-          <span><kbd>C</kbd> / <kbd>MB4</kbd> Airbrake</span>
-          <span><kbd>SPACE</kbd> / <kbd>LMB</kbd> Gun</span>
-          <span><kbd>E</kbd> / <kbd>RMB</kbd> Missile / Bomb</span>
-          <span><kbd>F</kbd> / <kbd>MMB</kbd> Flares</span>
-          <span><kbd>V</kbd> Camera</span>
-          <span><kbd>ESC</kbd> Pause</span>
+          <span><kbd>W/S</kbd> / <kbd>Mouse</kbd> / <kbd>L-Stick</kbd> Pitch</span>
+          <span><kbd>A/D</kbd> / <kbd>Mouse</kbd> / <kbd>L-Stick</kbd> Bank Turn</span>
+          <span><kbd>SHIFT</kbd> / <kbd>MB5</kbd> / <kbd>RT</kbd> Afterburner</span>
+          <span><kbd>C</kbd> / <kbd>MB4</kbd> / <kbd>LT</kbd> Airbrake</span>
+          <span><kbd>SPACE</kbd> / <kbd>LMB</kbd> / <kbd>A</kbd>·<kbd>RB</kbd> Gun</span>
+          <span><kbd>E</kbd> / <kbd>RMB</kbd> / <kbd>B</kbd> Missile / Bomb</span>
+          <span><kbd>F</kbd> / <kbd>MMB</kbd> / <kbd>X</kbd>·<kbd>LB</kbd> Flares</span>
+          <span><kbd>V</kbd> / <kbd>Y</kbd> Camera</span>
+          <span><kbd>ESC</kbd> / <kbd>START</kbd> Pause</span>
         </section>
 
         <footer class="briefing-footer">
+          <div id="gamepad-status" class="gamepad-status">GAMEPAD: PLUG IN &amp; PRESS ANY BUTTON</div>
           <button type="button" id="btn-launch" class="primary-btn">LAUNCH SORTIE</button>
         </footer>
       </div>
@@ -284,6 +285,7 @@
   <script src="js/entities.js?v=5"></script>
   <script src="js/hud.js?v=5"></script>
   <script src="js/touch.js?v=5"></script>
-  <script src="js/game.js?v=5"></script>
+  <script src="js/gamepad.js?v=6"></script>
+  <script src="js/game.js?v=6"></script>
 </body>
 </html>

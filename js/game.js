@@ -104,8 +104,16 @@
     this.mouseRight = false;
     this.mouseBoost = false;
     this.mouseBrake = false;
-    // Future touch-controller hook (inactive until touch overlay is added)
+    // Touch & Gamepad controller hooks
     this.touchInput = {
+      active: false,
+      pitch: 0,
+      turn: 0,
+      boost: false,
+      brake: false,
+      fireGun: false
+    };
+    this.gamepadInput = {
       active: false,
       pitch: 0,
       turn: 0,
@@ -115,6 +123,7 @@
     };
 
     this.touch = new IH.TouchControls(this);
+    this.gamepad = IH.GamepadControls ? new IH.GamepadControls(this) : null;
     this._bindUI();
     this._bindInput();
     this.hud.setTouchMode(this.options.touchControls);
@@ -434,6 +443,46 @@
     }
   };
 
+  Game.prototype.selectJetByOffset = function (delta) {
+    var jetCards = document.querySelectorAll('.jet-card');
+    if (!jetCards.length) return;
+    var cur = 0;
+    for (var i = 0; i < jetCards.length; i++) {
+      if (jetCards[i].getAttribute('data-jet') === this.selectedJet) {
+        cur = i;
+        break;
+      }
+    }
+    var next = (cur + delta + jetCards.length) % jetCards.length;
+    jetCards[next].click();
+  };
+
+  Game.prototype.toggleLevel = function () {
+    var levelBtns = document.querySelectorAll('#level-group .pill-btn');
+    if (!levelBtns.length) return;
+    var cur = 0;
+    for (var i = 0; i < levelBtns.length; i++) {
+      if (parseInt(levelBtns[i].getAttribute('data-level'), 10) === this.selectedLevel) {
+        cur = i;
+        break;
+      }
+    }
+    levelBtns[(cur + 1) % levelBtns.length].click();
+  };
+
+  Game.prototype.cycleDifficulty = function () {
+    var diffBtns = document.querySelectorAll('#difficulty-group .pill-btn');
+    if (!diffBtns.length) return;
+    var cur = 0;
+    for (var i = 0; i < diffBtns.length; i++) {
+      if (diffBtns[i].getAttribute('data-diff') === this.selectedDiff) {
+        cur = i;
+        break;
+      }
+    }
+    diffBtns[(cur + 1) % diffBtns.length].click();
+  };
+
   Game.prototype.toggleCamera = function () {
     this.options.firstPerson = !this.options.firstPerson;
     var mEl = document.getElementById('opt-first-person');
@@ -682,6 +731,7 @@
     });
 
     this.sound.playMissileLaunch();
+    if (this.gamepad) this.gamepad.rumble(120, 0.35, 0.55);
     this.camShake = Math.max(this.camShake, 0.8);
     if (target) {
       this.hud.showRadio(p.spec.callsign + ': FOX TWO! MISSILE AWAY!', 1.8);
@@ -714,6 +764,7 @@
     });
 
     this.sound.playBombDrop();
+    if (this.gamepad) this.gamepad.rumble(110, 0.25, 0.45);
     this.camShake = Math.max(this.camShake, 0.65);
     this.hud.showRadio(p.spec.callsign + ': BOMBS AWAY! ' + p.spec.missileLabel + ' RELEASED!', 1.5);
   };
@@ -840,8 +891,15 @@
     if (k['KeyD'] || k['ArrowRight']) turn += 1;
     if (k['KeyA'] || k['ArrowLeft']) turn -= 1;
 
-    // Blend Mouse Aim smoothly if enabled and neither keyboard nor touch pad is active
-    if (this.options.mouseAim && this.mouseActive && !(this.touchInput && this.touchInput.active)) {
+    // Blend USB / Bluetooth Gamepad controller input if active
+    var gi = this.gamepadInput;
+    if (gi && gi.active) {
+      if (Math.abs(turn) < 0.01) turn = M.clamp(gi.turn, -1, 1);
+      if (Math.abs(pitch) < 0.01) pitch = M.clamp(gi.pitch * ySign, -1, 1);
+    }
+
+    // Blend Mouse Aim smoothly if enabled and neither keyboard, gamepad, nor touch pad is active
+    if (this.options.mouseAim && this.mouseActive && !(this.touchInput && this.touchInput.active) && !(gi && gi.active)) {
       if (Math.abs(turn) < 0.01 && Math.abs(this.mouseNormX) > 0.06) {
         turn = M.clamp(this.mouseNormX * 1.35, -1, 1);
       }
@@ -860,9 +918,9 @@
     return {
       pitch: pitch,
       turn: turn,
-      boost: !!(k['ShiftLeft'] || k['ShiftRight'] || this.mouseBoost || (ti && ti.boost)),
-      brake: !!(k['KeyC'] || k['ControlLeft'] || k['ControlRight'] || this.mouseBrake || (ti && ti.brake)),
-      fireGun: !!(k['Space'] || this.mouseLeft || (ti && ti.fireGun))
+      boost: !!(k['ShiftLeft'] || k['ShiftRight'] || this.mouseBoost || (ti && ti.boost) || (gi && gi.boost)),
+      brake: !!(k['KeyC'] || k['ControlLeft'] || k['ControlRight'] || this.mouseBrake || (ti && ti.brake) || (gi && gi.brake)),
+      fireGun: !!(k['Space'] || this.mouseLeft || (ti && ti.fireGun) || (gi && gi.fireGun))
     };
   };
 
@@ -871,6 +929,14 @@
     var keys = Object.keys(patch);
     for (var i = 0; i < keys.length; i++) {
       this.touchInput[keys[i]] = patch[keys[i]];
+    }
+  };
+
+  Game.prototype.setGamepadInput = function (patch) {
+    if (!patch) return;
+    var keys = Object.keys(patch);
+    for (var i = 0; i < keys.length; i++) {
+      this.gamepadInput[keys[i]] = patch[keys[i]];
     }
   };
 
@@ -916,6 +982,9 @@
   };
 
   Game.prototype.update = function (dt) {
+    // Poll connected USB/Bluetooth gamepads in all modes (menu, pause, flight, debrief)
+    if (this.gamepad) this.gamepad.update();
+
     // Drift clouds in all modes
     for (var c = 0; c < this.clouds.length; c++) {
       this.clouds[c].pos[0] += this.clouds[c].speed * dt;
@@ -1273,6 +1342,7 @@
     this.camShake = Math.max(this.camShake, 2.6);
     this.hud.triggerDamageFlash();
     this.sound.playPlayerHit();
+    if (this.gamepad) this.gamepad.rumble(220, 0.55, 0.9);
 
     if (p.hull <= 0 && p.alive) {
       p.hull = 0;

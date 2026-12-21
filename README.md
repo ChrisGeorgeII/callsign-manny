@@ -38,19 +38,21 @@
 
 ## Controls
 
-### Desktop (Keyboard + Mouse)
+### Desktop (Keyboard + Mouse + USB / Bluetooth Controller)
 
-| Action | Keyboard | Mouse |
-| --- | --- | --- |
-| **Pitch Up / Down** | `W` / `S` or `↑` / `↓` | Move Mouse (optional) |
-| **Bank Turn Left / Right** | `A` / `D` or `←` / `→` | Move Mouse (optional) |
-| **Afterburner** | `Shift` | Forward Side Button (`MB5`) |
-| **Airbrake** | `C` or `Ctrl` | Back Side Button (`MB4`) |
-| **Autocannon (Vulcan / 30mm Gun)** | `Space` | Left Click (`LMB`) |
-| **Fire Missile / Drop Bomb** | `E` | Right Click (`RMB`) |
-| **Deploy Decoy Flares** | `F` | Middle Click (`MMB`) |
-| **Swap Camera (1st / 3rd)** | `V` | — |
-| **Pause / Settings** | `Esc` or `P` | — |
+| Action | Keyboard | Mouse | Xbox / Gamepad |
+| --- | --- | --- | --- |
+| **Pitch Up / Down** | `W` / `S` or `↑` / `↓` | Move Mouse (optional) | `Left Stick` or `D-Pad` |
+| **Bank Turn Left / Right** | `A` / `D` or `←` / `→` | Move Mouse (optional) | `Left Stick` or `D-Pad` |
+| **Afterburner** | `Shift` | Forward Side Button (`MB5`) | `RT` (Right Trigger) |
+| **Airbrake** | `C` or `Ctrl` | Back Side Button (`MB4`) | `LT` (Left Trigger) |
+| **Autocannon (Vulcan / 30mm Gun)** | `Space` | Left Click (`LMB`) | `A` or `RB` |
+| **Fire Missile / Drop Bomb** | `E` | Right Click (`RMB`) | `B` |
+| **Deploy Decoy Flares** | `F` | Middle Click (`MMB`) | `X` or `LB` |
+| **Swap Camera (1st / 3rd)** | `V` | — | `Y` |
+| **Pause / Settings** | `Esc` or `P` | — | `Start` / `Menu` |
+
+> **Controller Tip:** Plug in your USB Xbox controller (or pair via Bluetooth) and press any button while the game window is focused. In the Hangar, use `LB`/`RB` (or `D-Pad`) to pick an aircraft, `Y` to switch levels, `X` to cycle difficulty, and `A` or `Start` to launch.
 
 ### Phone / Tablet (Multi-Touch)
 
@@ -86,5 +88,6 @@ callsign-many/
 │   ├── entities.js   # Fighter/bomber specs, difficulty presets, flight & air/ground enemy AI
 │   ├── hud.js        # 2D Canvas tactical HUD, radar, CCIP bomb sight, lead pipper & cockpit overlay
 │   ├── touch.js      # Multi-touch virtual flight stick & dynamic combat button controller
+│   ├── gamepad.js    # Web Gamepad API support for USB/Bluetooth Xbox & standard controllers
 │   └── game.js       # Main loop, Level 1 & 2 wave spawners, ballistic bombs, missiles & camera modes
 ```
