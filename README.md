@@ -16,7 +16,8 @@
 - **2 Distinct Combat Levels**:
   - **Level 1 — Archipelago (Air / Sea)**: Classic dogfighting over the ocean and volcanic islands against enemy interceptors, heavy bombers, naval destroyers, and the Airborne Command Fortress boss.
   - **Level 2 — Iron Frontier (Land Assault)**: Overland desert/mesa theater packed with ground units — Armored Tanks, Mobile SAM Batteries, AA Flak Emplacements, Reinforced Command Bunkers, and the **Iron Dreadnought** mobile ground fortress boss.
-- **First-Person Cockpit & Third-Person Chase Cameras** — swap mid-flight anytime (`V` on desktop, `1ST/3RD` button on mobile).
+- **First-Person Cockpit & Third-Person Chase Cameras** — swap mid-flight anytime (`V` on keyboard, `Y` on controller, or `1ST/3RD` button on mobile).
+- **USB / Bluetooth Controller & Steam Machine Ready** — plug-and-play Web Gamepad API support for Xbox, PlayStation, Nintendo, and SteamOS / Steam Virtual Gamepads (with radial deadzone, active-slot auto-switching, Linux `evdev` fallback, dual-rumble haptics, and full menu navigation).
 - **Playable Completely Muted** — visual center-reticle missile lock ring & `MISSILE LOCKED — FIRE!` banner (fighters), curved 3D CCIP bomb trajectory & `DROP — IN BLAST ZONE` cue (bombers), gun lead pipper, pulsing red screen-edge strobe for incoming missiles, and high-contrast target brackets.
 - **Tactical Flight & Weapon Physics** — solid low-poly islands & desert mesas with terrain collision, splash-damage free-fall JDAM / GBU-57 bombs, 10-second rocket fuel on homing missiles, decoy flares, and 3 difficulty presets (`ROOKIE`, `VETERAN`, `ACE`).
 - **4K & Mobile Ready** — proportional HUD scaling up to `3840×2160`, compact phone menus, and an auto-enabled multi-touch flight stick + combat button pad.
@@ -52,7 +53,13 @@
 | **Swap Camera (1st / 3rd)** | `V` | — | `Y` |
 | **Pause / Settings** | `Esc` or `P` | — | `Start` / `Menu` |
 
-> **Controller Tip:** Plug in your USB Xbox controller (or pair via Bluetooth) and press any button while the game window is focused. In the Hangar, use `LB`/`RB` (or `D-Pad`) to pick an aircraft, `Y` to switch levels, `X` to cycle difficulty, and `A` or `Start` to launch.
+> **Controller Tip:** Plug in your USB Xbox controller (or pair via Bluetooth) and press any button while the game window is focused. In the Hangar, use `Left Stick`, `D-Pad`, or `LB`/`RB` to pick an aircraft, `Y` to switch levels, `X` to cycle difficulty, and `A` or `Start` to launch (and `B` on Pause/Debrief to return to the Hangar).
+
+#### Steam Machine / SteamOS (Google Chrome)
+
+- **Gaming Mode (Big Picture):** Open Google Chrome's **Controller Settings** before launching and switch the layout from *Web Browser* to **Gamepad with Joystick Trackpad** (or **Gamepad**).
+- **Desktop Mode:** Hold the **Menu / Start** button for ~2 seconds to switch Steam Input from Desktop (mouse) mode into **Gamepad** mode, then press any button with the game tab focused.
+- **Audio:** Click the page once if Chrome keeps audio muted until the first click.
 
 ### Phone / Tablet (Multi-Touch)
 
@@ -88,6 +95,6 @@ callsign-many/
 │   ├── entities.js   # Fighter/bomber specs, difficulty presets, flight & air/ground enemy AI
 │   ├── hud.js        # 2D Canvas tactical HUD, radar, CCIP bomb sight, lead pipper & cockpit overlay
 │   ├── touch.js      # Multi-touch virtual flight stick & dynamic combat button controller
-│   ├── gamepad.js    # Web Gamepad API support for USB/Bluetooth Xbox & standard controllers
+│   ├── gamepad.js    # Web Gamepad API support (Xbox/PlayStation/SteamOS, Linux evdev fallback & haptics)
 │   └── game.js       # Main loop, Level 1 & 2 wave spawners, ballistic bombs, missiles & camera modes
 ```
