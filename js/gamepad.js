@@ -243,6 +243,7 @@
       this._resetInput();
       if (justLB || justDLeft) this.game.selectJetByOffset(-1);
       if (justRB || justDRight) this.game.selectJetByOffset(1);
+      if (justB && this.game.cycleLoadout) this.game.cycleLoadout();
       if (justY) this.game.toggleLevel();
       if (justX) this.game.cycleDifficulty();
       if (justStart || justA) {

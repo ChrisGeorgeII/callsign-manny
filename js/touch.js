@@ -232,6 +232,7 @@
     if (!this.visible || !player) return;
 
     var isBomber = player.spec.secondaryType === 'bomb';
+    var isCruise = player.spec.secondaryType === 'cruise';
     var isReadyGlow = isBomber
       ? !!this.game.ccipOnTarget
       : !!(player.lockTarget && player.lockProgress >= 1.0);
@@ -240,7 +241,7 @@
       this.btnMissile.classList.toggle('empty', player.missiles <= 0);
     }
     if (this.mslMain) {
-      this.mslMain.textContent = isBomber ? 'BMB' : 'MSL';
+      this.mslMain.textContent = isBomber ? 'BMB' : (isCruise ? (player.spec.missileLabel === 'AGM-65' ? 'MAV' : 'CRS') : 'MSL');
     }
     if (this.mslSub) {
       this.mslSub.textContent = isReadyGlow && player.missiles > 0 ? (isBomber ? 'DROP' : 'LOCK') : (player.missiles + 'x');

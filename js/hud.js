@@ -156,7 +156,7 @@
     this._drawRadar(ctx, h, player, state.enemies, state.missiles);
 
     // 8. Weapons & Airframe Panel (bottom-right)
-    this._drawWeaponsPanel(ctx, w, h, player);
+    this._drawWeaponsPanel(ctx, w, h, player, state.options);
 
     // 9. Radio Comms & Cockpit Warnings
     this._drawWarningsAndRadio(ctx, w, h, state);
@@ -324,9 +324,11 @@
 
       // Clear status badge directly under the boresight
       var isBomber = player.spec.secondaryType === 'bomb';
+      var isCruise = player.spec.secondaryType === 'cruise';
+      var cruiseName = player.spec.missileLabel === 'AGM-65' ? 'MAVERICK' : 'CRUISE';
       var lockMsg = isLocked
         ? (hasMsl
-          ? (isBomber ? '● BOMB LOCKED — DROP! ●' : '● MISSILE LOCKED — FIRE! ●')
+          ? (isBomber ? '● BOMB LOCKED — DROP! ●' : (isCruise ? ('● ' + cruiseName + ' LOCKED — FIRE! ●') : '● MISSILE LOCKED — FIRE! ●'))
           : (isBomber ? 'LOCKED — RELOADING BMB' : 'LOCKED — RELOADING MSL'))
         : ('LOCKING ' + Math.round(prog * 100) + '%');
       ctx.font = this._font(isLocked ? 12 : 10, true);
@@ -345,6 +347,24 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = isLocked ? '#ffffff' : '#ffd147';
       ctx.fillText(lockMsg, cx, ly);
+    }
+
+    // Auto-Fire indicator pill above boresight (when Easy Mode / toggle / A-10C built-in)
+    if (player && (player.spec.autoFireBuiltIn || (state.options && state.options.autoFire))) {
+      var firing = !!player.autoFiring;
+      var afText = firing ? '● AUTO-FIRE ENGAGED ●' : (player.spec.autoFireBuiltIn ? 'GAU-8 AUTO-FIRE RDY' : 'AUTO-FIRE RDY');
+      ctx.font = this._font(firing ? 11 : 9.5, true);
+      var afW = ctx.measureText(afText).width + 14 * s;
+      var afH = (firing ? 19 : 16) * s;
+      var afY = cy - outer - 18 * s;
+      ctx.fillStyle = firing ? 'rgba(12, 48, 64, 0.86)' : 'rgba(6, 14, 22, 0.68)';
+      ctx.fillRect(cx - afW * 0.5, afY - afH * 0.5, afW, afH);
+      ctx.strokeStyle = firing ? '#38e8ff' : 'rgba(56, 232, 255, 0.45)';
+      ctx.lineWidth = (firing ? 1.6 : 1.0) * s;
+      ctx.strokeRect(cx - afW * 0.5, afY - afH * 0.5, afW, afH);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = firing ? '#ffffff' : '#7ae8ff';
+      ctx.fillText(afText, cx, afY);
     }
   };
 
@@ -847,7 +867,7 @@
     ctx.restore();
   };
 
-  HUD.prototype._drawWeaponsPanel = function (ctx, w, h, player) {
+  HUD.prototype._drawWeaponsPanel = function (ctx, w, h, player, options) {
     var s = this.scale;
     var pw = (this.touchMode ? 215 : 248) * s;
     var ph = (this.touchMode ? 114 : 122) * s;
@@ -881,23 +901,29 @@
     ctx.fillStyle = hullPct < 0.3 ? '#ff3b30' : (hullPct < 0.6 ? '#ffb000' : '#39ff14');
     ctx.fillRect(barX, y + 34 * s, barW * hullPct, 10 * s);
 
-    // Autocannon Heat (Vulcan or 30mm Heavy Gun)
-    ctx.fillStyle = player.gunOverheated ? '#ff3b30' : '#eef8f3';
-    ctx.fillText(player.gunOverheated ? 'OVERHEAT' : (player.spec.cannonLabel || 'VULCAN'), x + 12 * s, y + 62 * s);
+    // Autocannon Heat (Vulcan, 25mm/30mm, or GAU-8)
+    var hasAutoFire = !!(player.spec.autoFireBuiltIn || (options && options.autoFire));
+    var isHeavyCannon = !!(player.spec.isBomber || player.spec.heavyCannon);
+    var gunLbl = player.gunOverheated ? 'OVERHEAT' : ((player.spec.cannonLabel || 'VULCAN') + (hasAutoFire ? ' [A]' : ''));
+    ctx.fillStyle = player.gunOverheated ? '#ff3b30' : (player.autoFiring ? '#38e8ff' : '#eef8f3');
+    ctx.fillText(gunLbl, x + 12 * s, y + 62 * s);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(barX, y + 57 * s, barW, 9 * s);
-    ctx.fillStyle = player.gunOverheated ? '#ff3b30' : (player.spec.isBomber ? '#38e8ff' : '#ffb000');
+    ctx.fillStyle = player.gunOverheated ? '#ff3b30' : (isHeavyCannon ? '#38e8ff' : '#ffb000');
     ctx.fillRect(barX, y + 57 * s, barW * (player.gunHeat / 100), 9 * s);
 
-    // Missiles or Bombs
+    // Missiles, Cruise Missiles, or Bombs
     var isBombLoadout = player.spec.secondaryType === 'bomb';
+    var isCruiseLoadout = player.spec.secondaryType === 'cruise';
     ctx.fillStyle = '#eef8f3';
     ctx.fillText(player.spec.missileLabel, x + 12 * s, y + 84 * s);
     var slotStep = Math.min(22 * s, barW / Math.max(player.spec.maxMissiles, 1));
     var slotW = Math.max(8 * s, slotStep - 4 * s);
     for (var i = 0; i < player.spec.maxMissiles; i++) {
       var mx = barX + i * slotStep;
-      ctx.fillStyle = i < player.missiles ? (isBombLoadout ? '#ffb800' : '#39ff14') : 'rgba(255,255,255,0.18)';
+      ctx.fillStyle = i < player.missiles
+        ? (isBombLoadout ? '#ffb800' : (isCruiseLoadout ? '#38e8ff' : '#39ff14'))
+        : 'rgba(255,255,255,0.18)';
       ctx.fillRect(mx, y + 79 * s, slotW, 9 * s);
     }
 

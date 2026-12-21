@@ -284,6 +284,148 @@
     return b.build();
   }
 
+  // 6. F-16C FIGHTING FALCON (Sleek single-engine multirole, ventral chin intake, tall single tail)
+  function buildF16C() {
+    var b = new MeshBuilder();
+    var body = [0.54, 0.58, 0.63];
+    var dark = [0.30, 0.34, 0.39];
+    var nose = [0.40, 0.44, 0.49];
+    var canopy = [0.82, 0.66, 0.24];
+    var accent = [0.22, 0.72, 0.92];
+    var exhaust = [1.0, 0.54, 0.14];
+
+    // Pointed radome + sleek blended fuselage
+    b.prismZ(-5.2, 0.10, 0.10, -2.1, 1.05, 0.66, -0.06, 0.0, nose);
+    b.prismZ(-2.1, 1.35, 0.78, 2.8, 1.45, 0.74, 0.0, 0.0, body);
+    b.prismZ(2.8, 1.35, 0.70, 4.1, 0.92, 0.56, 0.0, 0.0, dark);
+    // Signature ventral chin air intake
+    b.box(0, -0.44, -0.6, 0.84, 0.42, 2.4, dark);
+    // Frameless bubble canopy
+    b.prismZ(-2.5, 0.40, 0.22, -0.8, 0.68, 0.54, 0.30, 0.56, canopy);
+    b.prismZ(-0.8, 0.68, 0.54, 0.7, 0.40, 0.24, 0.56, 0.36, canopy);
+    // LERX strakes + cropped-delta main wings + wingtip rails
+    b.mirrorWing([0.55, -1.9], [0.75, 0.1], [1.45, -0.1], [1.45, 0.8], 0.02, 0.02, 0.14, dark);
+    b.mirrorWing([0.75, -0.4], [0.75, 2.2], [4.9, 1.2], [4.8, 2.15], 0.02, -0.04, 0.14, body);
+    b.box(-4.85, -0.04, 1.65, 0.14, 0.12, 1.4, accent);
+    b.box(4.85, -0.04, 1.65, 0.14, 0.12, 1.4, accent);
+    // Horizontal tailplanes
+    b.mirrorWing([0.65, 2.5], [0.65, 3.85], [2.75, 3.35], [2.6, 3.95], -0.04, -0.08, 0.11, dark);
+    // Single tall swept vertical tail fin
+    b.triDouble([0, 0.36, 1.5], [0, 0.36, 3.85], [0, 2.45, 4.15], body);
+    b.triDouble([0, 0.36, 1.5], [0, 2.45, 4.15], [0, 2.45, 3.1], body);
+    // Ventral stability fins
+    b.mirrorFin(0.38, 0.55, -0.32, -0.78, 2.1, 3.4, 2.5, 3.5, dark);
+    // Single central afterburner nozzle
+    b.box(0, 0.0, 4.25, 0.66, 0.62, 0.58, exhaust);
+    return b.build();
+  }
+
+  // 7. A-10C WARTHOG (Straight broad CAS wings, protruding GAU-8 gun, high rear twin engines, H-tail)
+  function buildA10C() {
+    var b = new MeshBuilder();
+    var body = [0.40, 0.44, 0.42];
+    var dark = [0.24, 0.27, 0.26];
+    var accent = [0.72, 0.74, 0.68];
+    var gun = [0.16, 0.18, 0.20];
+    var canopy = [0.14, 0.24, 0.34];
+    var exhaust = [0.95, 0.58, 0.18];
+
+    // Armored nose + rugged box fuselage + tail boom
+    b.prismZ(-5.0, 0.36, 0.42, -2.4, 1.18, 0.92, -0.06, 0.0, body);
+    b.prismZ(-2.4, 1.25, 0.98, 2.6, 1.20, 0.88, 0.0, 0.02, body);
+    b.prismZ(2.6, 1.12, 0.82, 4.8, 0.68, 0.54, 0.02, 0.10, dark);
+    // Signature protruding GAU-8 Avenger 30mm gatling cannon under nose
+    b.box(0, -0.34, -5.25, 0.28, 0.28, 1.6, gun);
+    // High-visibility armored canopy
+    b.prismZ(-2.8, 0.46, 0.26, -1.1, 0.74, 0.54, 0.42, 0.68, canopy);
+    b.prismZ(-1.1, 0.74, 0.54, 0.3, 0.50, 0.26, 0.68, 0.48, canopy);
+    // Broad straight low-mounted CAS wings + underwing landing-gear fairings
+    b.mirrorWing([0.62, -1.1], [0.62, 1.45], [7.2, -0.7], [7.2, 1.15], -0.18, -0.05, 0.20, body);
+    b.box(-2.4, -0.34, 0.1, 0.52, 0.42, 1.9, dark);
+    b.box(2.4, -0.34, 0.1, 0.52, 0.42, 1.9, dark);
+    // Underwing Maverick/ordnance pylons
+    b.box(-4.2, -0.32, 0.15, 0.26, 0.30, 1.5, accent);
+    b.box(4.2, -0.32, 0.15, 0.26, 0.30, 1.5, accent);
+    // Twin high-mounted rear turbofan engine nacelles (iconic A-10 silhouette)
+    b.box(-1.22, 0.62, 1.85, 0.82, 0.80, 2.85, dark);
+    b.box(1.22, 0.62, 1.85, 0.82, 0.80, 2.85, dark);
+    b.box(-1.22, 0.62, 3.35, 0.52, 0.50, 0.38, exhaust);
+    b.box(1.22, 0.62, 3.35, 0.52, 0.50, 0.38, exhaust);
+    // Wide straight horizontal stabilizer + twin upright endplate H-tail fins
+    b.mirrorWing([0.35, 3.7], [0.35, 4.9], [3.35, 3.8], [3.35, 4.85], 0.12, 0.12, 0.14, body);
+    b.mirrorFin(3.32, 3.32, -0.18, 1.75, 3.75, 4.9, 4.05, 4.95, dark);
+    return b.build();
+  }
+
+  // 8. F/A-18F SUPER HORNET (Naval ghost grey, long LERX, tandem canopy, twin canted tails, cruise pylons)
+  function buildFA18F() {
+    var b = new MeshBuilder();
+    var body = [0.50, 0.56, 0.62];
+    var dark = [0.28, 0.33, 0.39];
+    var naval = [0.18, 0.46, 0.66];
+    var canopy = [0.14, 0.24, 0.36];
+    var exhaust = [1.0, 0.50, 0.14];
+
+    // Slender naval radome + wide twin-engine fuselage
+    b.prismZ(-5.5, 0.10, 0.10, -2.2, 1.12, 0.68, -0.05, 0.0, body);
+    b.prismZ(-2.2, 1.88, 0.82, 3.0, 1.98, 0.78, 0.0, 0.0, body);
+    b.prismZ(3.0, 1.85, 0.74, 4.2, 1.40, 0.54, 0.0, 0.0, dark);
+    // Boxy side intakes
+    b.box(-0.98, -0.10, -0.35, 0.56, 0.66, 2.8, dark);
+    b.box(0.98, -0.10, -0.35, 0.56, 0.66, 2.8, dark);
+    // Elongated tandem two-seat canopy
+    b.prismZ(-3.0, 0.42, 0.22, -1.1, 0.70, 0.52, 0.32, 0.56, canopy);
+    b.prismZ(-1.1, 0.70, 0.52, 1.1, 0.42, 0.24, 0.56, 0.36, canopy);
+    // Long Super Hornet LERX strakes + moderately swept carrier wings
+    b.mirrorWing([0.62, -2.5], [0.95, 0.0], [1.75, -0.3], [1.75, 0.8], 0.05, 0.03, 0.15, dark);
+    b.mirrorWing([0.95, -0.4], [0.95, 2.1], [5.6, 0.95], [5.5, 2.05], 0.04, -0.04, 0.15, body);
+    // Underwing naval cruise missiles (AGM-84 Harpoon pods)
+    b.box(-2.8, -0.26, 0.85, 0.30, 0.28, 2.2, naval);
+    b.box(2.8, -0.26, 0.85, 0.30, 0.28, 2.2, naval);
+    // Wingtip missile rails
+    b.box(-5.55, -0.04, 1.5, 0.14, 0.12, 1.35, naval);
+    b.box(5.55, -0.04, 1.5, 0.14, 0.12, 1.35, naval);
+    // Tailplanes
+    b.mirrorWing([0.82, 2.6], [0.82, 4.0], [3.05, 3.6], [2.9, 4.25], -0.02, -0.04, 0.11, dark);
+    // Outward-canted twin vertical tails with naval stripe
+    b.mirrorFin(0.76, 1.48, 0.32, 1.98, 1.5, 3.55, 2.35, 3.75, naval);
+    // Close-set twin afterburner nozzles
+    b.box(-0.46, 0.0, 4.35, 0.46, 0.44, 0.52, exhaust);
+    b.box(0.46, 0.0, 4.35, 0.46, 0.44, 0.52, exhaust);
+    return b.build();
+  }
+
+  // 9. F-35 LIGHTNING II (Chiseled stealth charcoal, DSI intakes, gold canopy, single heavy stealth nozzle)
+  function buildF35() {
+    var b = new MeshBuilder();
+    var body = [0.27, 0.30, 0.35];
+    var trim = [0.44, 0.48, 0.54];
+    var dark = [0.18, 0.20, 0.24];
+    var canopy = [0.92, 0.72, 0.20];
+    var exhaust = [0.42, 0.82, 1.0]; // High-energy blue-white stealth afterburner
+
+    // Chiseled stealth nose + muscular single-engine stealth fuselage
+    b.prismZ(-5.1, 0.12, 0.10, -2.0, 1.38, 0.78, -0.04, 0.02, trim);
+    b.prismZ(-2.0, 1.98, 0.94, 2.7, 2.02, 0.86, 0.02, 0.02, body);
+    b.prismZ(2.7, 1.82, 0.78, 4.0, 1.15, 0.62, 0.02, 0.02, dark);
+    // Angular DSI side intakes
+    b.box(-1.02, -0.02, -0.7, 0.46, 0.66, 2.2, trim);
+    b.box(1.02, -0.02, -0.7, 0.46, 0.66, 2.2, trim);
+    // Gold stealth canopy
+    b.prismZ(-2.4, 0.46, 0.24, -0.7, 0.80, 0.52, 0.38, 0.60, canopy);
+    b.prismZ(-0.7, 0.80, 0.52, 0.8, 0.46, 0.22, 0.60, 0.40, canopy);
+    // Trapezoidal stealth wings with light RAM leading edges
+    b.mirrorWing([0.92, -1.0], [0.92, 2.2], [5.15, 0.95], [5.0, 2.05], 0.04, -0.04, 0.16, body);
+    b.mirrorWing([0.92, -1.05], [0.92, -0.65], [5.15, 0.90], [5.1, 1.15], 0.06, -0.02, 0.12, trim);
+    // Stealth horizontal stabilizers
+    b.mirrorWing([0.78, 2.55], [0.78, 3.95], [2.85, 3.5], [2.7, 4.15], 0.0, 0.0, 0.12, dark);
+    // Outward-canted twin stealth vertical tails
+    b.mirrorFin(0.70, 1.48, 0.34, 1.88, 1.65, 3.65, 2.5, 3.9, trim);
+    // Single massive serrated stealth afterburner nozzle
+    b.box(0, 0.0, 4.22, 0.86, 0.76, 0.62, exhaust);
+    return b.build();
+  }
+
   // ENEMY INTERCEPTOR (Dark crimson & charcoal bandit)
   function buildEnemyFighter() {
     var b = new MeshBuilder();
@@ -647,6 +789,21 @@
     return b.build();
   }
 
+  // CRUISE MISSILE / MAVERICK (AGM-84 Harpoon / AGM-65 / JASSM — heavier winged strike missile)
+  function buildCruiseMissile() {
+    var b = new MeshBuilder();
+    var body = [0.88, 0.90, 0.94];
+    var nose = [0.20, 0.82, 1.0];
+    var fin = [1.0, 0.64, 0.14];
+    b.prismZ(-2.8, 0.12, 0.12, -1.6, 0.42, 0.42, 0, 0, nose);
+    b.prismZ(-1.6, 0.42, 0.42, 2.2, 0.38, 0.38, 0, 0, body);
+    // Stub cruise wings + tail fins
+    b.box(0, 0, 0.1, 2.2, 0.08, 0.85, fin);
+    b.box(0, 0, 1.75, 1.25, 0.07, 0.6, nose);
+    b.box(0, 0, 1.75, 0.07, 1.25, 0.6, nose);
+    return b.build();
+  }
+
   // TRACER BOLT & OCTAHEDRON PARTICLE
   function buildTracer() {
     var b = new MeshBuilder();
@@ -672,6 +829,10 @@
         mig29: buildMiG29(),
         b1b: buildB1B(),
         b21: buildB21(),
+        f16c: buildF16C(),
+        a10c: buildA10C(),
+        f18f: buildFA18F(),
+        f35: buildF35(),
         enemyFighter: buildEnemyFighter(),
         bomber: buildBomber(),
         destroyer: buildDestroyer(),
@@ -689,6 +850,7 @@
         ocean: buildOcean(),
         land: buildLand(),
         missile: buildMissile(),
+        cruiseMissile: buildCruiseMissile(),
         bomb: buildBomb(),
         tracer: buildTracer(),
         particle: buildOctahedron()

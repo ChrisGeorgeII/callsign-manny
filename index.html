@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#070d14">
   <title>CALLSIGN: MANY — 3D Tactical Jet Combat</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <div id="game-container">
@@ -73,7 +73,7 @@
         </header>
 
         <section class="section-block">
-          <div class="section-label">1. SELECT AIRCRAFT (FIGHTERS &amp; BOMBERS)</div>
+          <div class="section-label">1. SELECT AIRCRAFT (FIGHTERS, STRIKERS &amp; BOMBERS)</div>
           <div id="aircraft-grid" class="aircraft-grid">
             <button type="button" class="jet-card selected" data-jet="f22">
               <div class="jet-card-top">
@@ -117,6 +117,62 @@
               </div>
             </button>
 
+            <button type="button" class="jet-card multirole-card" data-jet="f16c">
+              <div class="jet-card-top">
+                <span class="jet-name">F-16C FALCON</span>
+                <span class="jet-role multirole-role">MULTIROLE FIGHTER</span>
+              </div>
+              <p class="jet-desc">Flexible multirole jet. Pick AA, Bomb, or Cruise loadouts (heavier gear slows flight).</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar"><i data-stat="speed" style="width:80%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar"><i data-stat="agility" style="width:76%"></i></div></div>
+                <div class="stat-row"><span>GUN</span><div class="bar"><i style="width:66%"></i></div></div>
+                <div class="stat-row"><span>LOADOUT</span><span class="stat-val" data-stat="payload">5x AIM-9X</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card cas-card" data-jet="a10c">
+              <div class="jet-card-top">
+                <span class="jet-name">A-10C WARTHOG</span>
+                <span class="jet-role cas-role">CLOSE AIR SUPPORT</span>
+              </div>
+              <p class="jet-desc">Slow, armored tank-buster. Auto-firing GAU-8 30mm cannon + AGM-65 Mavericks.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>ARMOR</span><div class="bar"><i style="width:100%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:52%"></i></div></div>
+                <div class="stat-row"><span>GAU-8</span><div class="bar bar-boost"><i style="width:100%"></i></div></div>
+                <div class="stat-row"><span>PAYLOAD</span><span class="stat-val stat-cruise">6x AGM-65</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card naval-card" data-jet="f18f">
+              <div class="jet-card-top">
+                <span class="jet-name">F/A-18F HORNET</span>
+                <span class="jet-role naval-role">NAVAL CRUISE STRIKER</span>
+              </div>
+              <p class="jet-desc">Carrier strike jet armed with AGM-84 Cruise Missiles — huge bonus damage to ships &amp; ground.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar"><i style="width:90%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar"><i style="width:84%"></i></div></div>
+                <div class="stat-row"><span>GUN</span><div class="bar"><i style="width:72%"></i></div></div>
+                <div class="stat-row"><span>CRUISE</span><span class="stat-val stat-cruise">6x AGM-84</span></div>
+              </div>
+            </button>
+
+            <button type="button" class="jet-card elite-card" data-jet="f35">
+              <div class="jet-card-top">
+                <span class="jet-name">F-35 LIGHTNING II</span>
+                <span class="jet-role elite-role">STEALTH MULTIROLE</span>
+              </div>
+              <p class="jet-desc">Elite 5th-gen stealth multirole. Top-tier stats &amp; all 3 loadouts with minimal weight penalty.</p>
+              <div class="stat-list">
+                <div class="stat-row"><span>SPEED</span><div class="bar bar-boost"><i data-stat="speed" style="width:98%"></i></div></div>
+                <div class="stat-row"><span>AGILITY</span><div class="bar bar-boost"><i data-stat="agility" style="width:94%"></i></div></div>
+                <div class="stat-row"><span>STEALTH</span><div class="bar bar-boost"><i style="width:96%"></i></div></div>
+                <div class="stat-row"><span>LOADOUT</span><span class="stat-val" data-stat="payload">6x AIM-120</span></div>
+              </div>
+            </button>
+
             <button type="button" class="jet-card bomber-card" data-jet="b1b">
               <div class="jet-card-top">
                 <span class="jet-name">B-1B LANCER</span>
@@ -145,6 +201,18 @@
               </div>
             </button>
           </div>
+
+          <div id="loadout-block" class="loadout-block hidden">
+            <div class="loadout-header">
+              <span class="section-label">MULTIROLE WEAPON LOADOUT</span>
+              <span id="loadout-hint" class="loadout-hint">HEAVY ORDNANCE REDUCES SPEED &amp; AGILITY</span>
+            </div>
+            <div class="pill-group" id="loadout-group">
+              <button type="button" class="pill-btn selected" data-loadout="aa">AIR-TO-AIR MISSILES</button>
+              <button type="button" class="pill-btn" data-loadout="bomb">JDAM BOMBS (CCIP)</button>
+              <button type="button" class="pill-btn" data-loadout="cruise">CRUISE MISSILES (ANTI-SHIP)</button>
+            </div>
+          </div>
         </section>
 
         <section class="options-row">
@@ -159,6 +227,7 @@
           <div class="difficulty-group">
             <div class="section-label">3. DIFFICULTY</div>
             <div class="pill-group" id="difficulty-group">
+              <button type="button" class="pill-btn" data-diff="easy">EASY</button>
               <button type="button" class="pill-btn" data-diff="rookie">ROOKIE</button>
               <button type="button" class="pill-btn selected" data-diff="veteran">VETERAN</button>
               <button type="button" class="pill-btn" data-diff="ace">ACE</button>
@@ -187,6 +256,10 @@
               <label class="toggle-chip">
                 <input type="checkbox" id="opt-first-person">
                 <span>1ST PERSON</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="opt-auto-fire">
+                <span>AUTO-FIRE</span>
               </label>
             </div>
           </div>
@@ -237,6 +310,10 @@
             <input type="checkbox" id="pause-first-person">
             <span>1ST PERSON</span>
           </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pause-auto-fire">
+            <span>AUTO-FIRE</span>
+          </label>
         </div>
         <div class="modal-actions">
           <button type="button" id="btn-resume" class="primary-btn">RESUME SORTIE</button>
@@ -278,14 +355,14 @@
   </div>
 
   <!-- Zero-build classic script loading for offline file:// compatibility -->
-  <script src="js/math.js?v=5"></script>
-  <script src="js/meshes.js?v=5"></script>
-  <script src="js/renderer.js?v=5"></script>
-  <script src="js/audio.js?v=5"></script>
-  <script src="js/entities.js?v=5"></script>
-  <script src="js/hud.js?v=5"></script>
-  <script src="js/touch.js?v=5"></script>
-  <script src="js/gamepad.js?v=7"></script>
-  <script src="js/game.js?v=6"></script>
+  <script src="js/math.js?v=8"></script>
+  <script src="js/meshes.js?v=8"></script>
+  <script src="js/renderer.js?v=8"></script>
+  <script src="js/audio.js?v=8"></script>
+  <script src="js/entities.js?v=8"></script>
+  <script src="js/hud.js?v=8"></script>
+  <script src="js/touch.js?v=8"></script>
+  <script src="js/gamepad.js?v=8"></script>
+  <script src="js/game.js?v=8"></script>
 </body>
 </html>

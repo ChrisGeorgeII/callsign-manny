@@ -89,6 +89,7 @@
       name: 'B-1B LANCER',
       callsign: 'BONE 4-1',
       isBomber: true,
+      heavyCannon: true,
       secondaryType: 'bomb',
       missileLabel: 'JDAM',
       cannonLabel: '30MM GUN',
@@ -117,6 +118,7 @@
       name: 'B-21 RAIDER',
       callsign: 'RAIDER 5-1',
       isBomber: true,
+      heavyCannon: true,
       secondaryType: 'bomb',
       missileLabel: 'GBU-57',
       cannonLabel: '30MM GUN',
@@ -139,10 +141,248 @@
       cannonSpread: 0.007,
       cannonSpeedAdd: 560,
       stealthLockMult: 0.45
+    },
+    f16c: {
+      id: 'f16c',
+      name: 'F-16C FALCON',
+      callsign: 'VIPER 6-1',
+      isBomber: false,
+      multirole: true,
+      loadoutPenalty: 1.0,
+      secondaryType: 'missile',
+      missileLabel: 'AIM-9X',
+      cannonLabel: 'VULCAN',
+      cruiseSpeed: 114,
+      boostSpeed: 192,
+      brakeSpeed: 62,
+      pitchRate: 1.72,
+      turnRate: 2.18,
+      rollSpeed: 4.2,
+      maxRoll: 1.02,
+      maxHull: 105,
+      maxMissiles: 5,
+      missileReload: 2.9,
+      flareCooldown: 4.6,
+      cannonDmg: 16,
+      cannonCooldown: 0.082,
+      cannonHeatPerShot: 4.5,
+      cannonSpread: 0.011,
+      cannonSpeedAdd: 470,
+      stealthLockMult: 0.92
+    },
+    a10c: {
+      id: 'a10c',
+      name: 'A-10C WARTHOG',
+      callsign: 'HAWG 7-1',
+      isBomber: false,
+      heavyCannon: true,
+      autoFireBuiltIn: true,
+      secondaryType: 'cruise',
+      missileLabel: 'AGM-65',
+      cannonLabel: 'GAU-8 30MM',
+      cruiseSpeed: 84,
+      boostSpeed: 128,
+      brakeSpeed: 48,
+      pitchRate: 1.28,
+      turnRate: 1.52,
+      rollSpeed: 2.8,
+      maxRoll: 0.78,
+      maxHull: 215,
+      maxMissiles: 6,
+      missileReload: 2.5,
+      missileDamage: 105,
+      missileSplash: 42,
+      missileSpeed: 280,
+      missileTurnRate: 3.1,
+      missileLockRange: 1650,
+      navalDmgMult: 1.5,
+      groundDmgMult: 1.65,
+      flareCooldown: 4.0,
+      cannonDmg: 32,
+      cannonCooldown: 0.055,
+      cannonHeatPerShot: 2.1,
+      cannonSpread: 0.008,
+      cannonSpeedAdd: 540,
+      stealthLockMult: 1.05
+    },
+    f18f: {
+      id: 'f18f',
+      name: 'F/A-18F HORNET',
+      callsign: 'HORNET 8-1',
+      isBomber: false,
+      secondaryType: 'cruise',
+      missileLabel: 'AGM-84',
+      cannonLabel: 'VULCAN',
+      cruiseSpeed: 128,
+      boostSpeed: 218,
+      brakeSpeed: 64,
+      pitchRate: 1.88,
+      turnRate: 2.38,
+      rollSpeed: 4.5,
+      maxRoll: 1.06,
+      maxHull: 130,
+      maxMissiles: 6,
+      missileReload: 2.8,
+      missileDamage: 115,
+      missileSplash: 52,
+      missileSpeed: 255,
+      missileTurnRate: 2.6,
+      missileLockRange: 2100,
+      navalDmgMult: 2.2,
+      groundDmgMult: 1.55,
+      flareCooldown: 4.8,
+      cannonDmg: 18,
+      cannonCooldown: 0.082,
+      cannonHeatPerShot: 4.4,
+      cannonSpread: 0.011,
+      cannonSpeedAdd: 480,
+      stealthLockMult: 0.88
+    },
+    f35: {
+      id: 'f35',
+      name: 'F-35 LIGHTNING II',
+      callsign: 'PANTHER 9-1',
+      isBomber: false,
+      heavyCannon: true,
+      multirole: true,
+      loadoutPenalty: 0.15,
+      secondaryType: 'missile',
+      missileLabel: 'AIM-120',
+      cannonLabel: '25MM GAU',
+      cruiseSpeed: 138,
+      boostSpeed: 236,
+      brakeSpeed: 64,
+      pitchRate: 2.12,
+      turnRate: 2.68,
+      rollSpeed: 5.2,
+      maxRoll: 1.15,
+      maxHull: 160,
+      maxMissiles: 6,
+      missileReload: 2.3,
+      flareCooldown: 3.8,
+      cannonDmg: 24,
+      cannonCooldown: 0.072,
+      cannonHeatPerShot: 3.4,
+      cannonSpread: 0.008,
+      cannonSpeedAdd: 520,
+      stealthLockMult: 0.48
     }
   };
 
+  var LOADOUT_SPECS = {
+    aa: {
+      id: 'aa',
+      label: 'AIR-TO-AIR',
+      shortLabel: 'AA MSL',
+      secondaryType: 'missile',
+      missileLabel: 'AIM-9X',
+      f35MissileLabel: 'AIM-120',
+      maxMissiles: 5,
+      f35MaxMissiles: 6,
+      missileReload: 2.9,
+      f35MissileReload: 2.3,
+      missileDamage: 78,
+      f35MissileDamage: 92,
+      speedPenalty: 0.0,
+      agilityPenalty: 0.0
+    },
+    bomb: {
+      id: 'bomb',
+      label: 'GROUND STRIKE',
+      shortLabel: 'JDAM',
+      secondaryType: 'bomb',
+      missileLabel: 'JDAM',
+      f35MissileLabel: 'JDAM-ER',
+      maxMissiles: 6,
+      f35MaxMissiles: 6,
+      missileReload: 2.6,
+      f35MissileReload: 2.3,
+      bombDamage: 145,
+      f35BombDamage: 165,
+      bombRadius: 58,
+      f35BombRadius: 64,
+      speedPenalty: 0.14,
+      agilityPenalty: 0.18
+    },
+    cruise: {
+      id: 'cruise',
+      label: 'CRUISE STRIKE',
+      shortLabel: 'CRUISE',
+      secondaryType: 'cruise',
+      missileLabel: 'AGM-84',
+      f35MissileLabel: 'JASSM',
+      maxMissiles: 4,
+      f35MaxMissiles: 6,
+      missileReload: 3.1,
+      f35MissileReload: 2.5,
+      missileDamage: 112,
+      f35MissileDamage: 128,
+      missileSplash: 50,
+      f35MissileSplash: 56,
+      missileSpeed: 255,
+      missileTurnRate: 2.65,
+      missileLockRange: 2050,
+      navalDmgMult: 2.0,
+      groundDmgMult: 1.5,
+      speedPenalty: 0.12,
+      agilityPenalty: 0.15
+    }
+  };
+
+  function resolveAircraftSpec(jetId, loadoutId) {
+    var base = AIRCRAFT_SPECS[jetId] || AIRCRAFT_SPECS.f22;
+    var spec = {};
+    var keys = Object.keys(base);
+    for (var i = 0; i < keys.length; i++) {
+      spec[keys[i]] = base[keys[i]];
+    }
+    if (base.multirole) {
+      var ld = LOADOUT_SPECS[loadoutId] || LOADOUT_SPECS.aa;
+      var isF35 = base.id === 'f35';
+      var penScale = base.loadoutPenalty !== undefined ? base.loadoutPenalty : 1.0;
+      var spdMult = 1.0 - ld.speedPenalty * penScale;
+      var agiMult = 1.0 - ld.agilityPenalty * penScale;
+
+      spec.loadoutId = ld.id;
+      spec.loadoutLabel = ld.label;
+      spec.secondaryType = ld.secondaryType;
+      spec.missileLabel = isF35 ? ld.f35MissileLabel : ld.missileLabel;
+      spec.maxMissiles = isF35 ? ld.f35MaxMissiles : ld.maxMissiles;
+      spec.missileReload = isF35 ? ld.f35MissileReload : ld.missileReload;
+      spec.cruiseSpeed = Math.round(base.cruiseSpeed * spdMult);
+      spec.boostSpeed = Math.round(base.boostSpeed * spdMult);
+      spec.pitchRate = +(base.pitchRate * agiMult).toFixed(2);
+      spec.turnRate = +(base.turnRate * agiMult).toFixed(2);
+      spec.rollSpeed = +(base.rollSpeed * agiMult).toFixed(2);
+
+      if (ld.secondaryType === 'bomb') {
+        spec.bombDamage = isF35 ? ld.f35BombDamage : ld.bombDamage;
+        spec.bombRadius = isF35 ? ld.f35BombRadius : ld.bombRadius;
+      } else if (ld.secondaryType === 'cruise') {
+        spec.missileDamage = isF35 ? ld.f35MissileDamage : ld.missileDamage;
+        spec.missileSplash = isF35 ? ld.f35MissileSplash : ld.missileSplash;
+        spec.missileSpeed = ld.missileSpeed;
+        spec.missileTurnRate = ld.missileTurnRate;
+        spec.missileLockRange = ld.missileLockRange;
+        spec.navalDmgMult = ld.navalDmgMult;
+        spec.groundDmgMult = ld.groundDmgMult;
+      } else {
+        spec.missileDamage = isF35 ? ld.f35MissileDamage : ld.missileDamage;
+      }
+    }
+    return spec;
+  }
+
   var DIFFICULTY_SPECS = {
+    easy: {
+      id: 'easy',
+      label: 'EASY',
+      hpMult: 0.65,
+      dmgMult: 0.45,
+      fireRateMult: 0.52,
+      missileRateMult: 0.40,
+      autoFire: true
+    },
     rookie: {
       id: 'rookie',
       label: 'ROOKIE',
@@ -169,8 +409,8 @@
     }
   };
 
-  function createPlayer(jetId) {
-    var spec = AIRCRAFT_SPECS[jetId] || AIRCRAFT_SPECS.f22;
+  function createPlayer(jetId, loadoutId) {
+    var spec = resolveAircraftSpec(jetId, loadoutId);
     return {
       spec: spec,
       pos: [0, 140, 420],
@@ -186,6 +426,7 @@
       gunHeat: 0,
       gunOverheated: false,
       gunCooldown: 0,
+      autoFiring: false,
       missiles: spec.maxMissiles,
       missileReloadTimer: 0,
       flareTimer: 0,
@@ -259,7 +500,7 @@
 
     // Gun heat & cooldown
     if (player.gunCooldown > 0) player.gunCooldown -= dt;
-    if (!input.fireGun || player.gunOverheated) {
+    if ((!input.fireGun && !player.autoFiring) || player.gunOverheated) {
       player.gunHeat = Math.max(0, player.gunHeat - 34 * dt);
       if (player.gunOverheated && player.gunHeat < 25) {
         player.gunOverheated = false;
@@ -657,7 +898,9 @@
 
   IH.Entities = {
     AIRCRAFT_SPECS: AIRCRAFT_SPECS,
+    LOADOUT_SPECS: LOADOUT_SPECS,
     DIFFICULTY_SPECS: DIFFICULTY_SPECS,
+    resolveAircraftSpec: resolveAircraftSpec,
     createPlayer: createPlayer,
     updatePlayer: updatePlayer,
     createEnemy: createEnemy,

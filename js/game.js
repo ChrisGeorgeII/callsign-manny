@@ -54,6 +54,7 @@
 
     this.mode = 'MENU'; // MENU | PLAYING | PAUSED | GAME_OVER
     this.selectedJet = 'f22';
+    this.selectedLoadout = 'aa';
     this.selectedDiff = 'veteran';
     this.selectedLevel = 1;
     this.level = 1;
@@ -62,7 +63,8 @@
       mouseAim: !isTouchDevice,
       sound: true,
       touchControls: !!isTouchDevice,
-      firstPerson: false
+      firstPerson: false,
+      autoFire: false
     };
 
     this.highScore = this._loadHighScore();
@@ -72,7 +74,7 @@
     this.waveTitle = LEVELS[1].waveTitles[0];
     this.waveClearTimer = 0;
 
-    this.player = E.createPlayer(this.selectedJet);
+    this.player = E.createPlayer(this.selectedJet, this.selectedLoadout);
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
@@ -229,9 +231,24 @@
           for (var j = 0; j < jetCards.length; j++) jetCards[j].classList.remove('selected');
           card.classList.add('selected');
           self.selectedJet = card.getAttribute('data-jet');
-          self.player = E.createPlayer(self.selectedJet);
+          self.player = E.createPlayer(self.selectedJet, self.selectedLoadout);
+          self._updateLoadoutUI();
         });
       })(jetCards[i]);
+    }
+
+    // Multirole Loadout selection (F-16C / F-35)
+    var loadoutBtns = document.querySelectorAll('#loadout-group .pill-btn');
+    for (var ld = 0; ld < loadoutBtns.length; ld++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          for (var k = 0; k < loadoutBtns.length; k++) loadoutBtns[k].classList.remove('selected');
+          btn.classList.add('selected');
+          self.selectedLoadout = btn.getAttribute('data-loadout') || 'aa';
+          self.player = E.createPlayer(self.selectedJet, self.selectedLoadout);
+          self._updateLoadoutUI();
+        });
+      })(loadoutBtns[ld]);
     }
 
     // Level selection
@@ -254,7 +271,13 @@
         btn.addEventListener('click', function () {
           for (var k = 0; k < diffBtns.length; k++) diffBtns[k].classList.remove('selected');
           btn.classList.add('selected');
+          var prevDiff = self.selectedDiff;
           self.selectedDiff = btn.getAttribute('data-diff');
+          if (self.selectedDiff === 'easy') {
+            self._setAutoFire(true);
+          } else if (prevDiff === 'easy') {
+            self._setAutoFire(false);
+          }
         });
       })(diffBtns[d]);
     }
@@ -289,6 +312,8 @@
       self.touch.setEnabled(v);
     });
     bindToggle('opt-first-person', 'pause-first-person', 'firstPerson');
+    bindToggle('opt-auto-fire', 'pause-auto-fire', 'autoFire');
+    this._updateLoadoutUI();
 
     document.getElementById('btn-launch').addEventListener('click', function () {
       self.startSortie();
@@ -403,11 +428,68 @@
     }
   };
 
+  Game.prototype._setAutoFire = function (enabled) {
+    this.options.autoFire = !!enabled;
+    var mEl = document.getElementById('opt-auto-fire');
+    var pEl = document.getElementById('pause-auto-fire');
+    if (mEl) mEl.checked = this.options.autoFire;
+    if (pEl) pEl.checked = this.options.autoFire;
+  };
+
+  Game.prototype._updateLoadoutUI = function () {
+    var base = E.AIRCRAFT_SPECS[this.selectedJet] || E.AIRCRAFT_SPECS.f22;
+    var block = document.getElementById('loadout-block');
+    var hint = document.getElementById('loadout-hint');
+    if (block) {
+      block.classList.toggle('hidden', !base.multirole);
+    }
+    if (hint && base.multirole) {
+      hint.textContent = base.id === 'f35'
+        ? 'INTERNAL STEALTH BAY — MINIMAL MOBILITY PENALTY'
+        : 'HEAVY ORDNANCE REDUCES SPEED & AGILITY';
+    }
+    // Live-update multirole jet card stats (F-16C & F-35) to reflect active loadout
+    var multiIds = ['f16c', 'f35'];
+    for (var i = 0; i < multiIds.length; i++) {
+      var jid = multiIds[i];
+      var card = document.querySelector('.jet-card[data-jet="' + jid + '"]');
+      if (!card) continue;
+      var spec = E.resolveAircraftSpec(jid, this.selectedLoadout);
+      var spdPct = Math.round(M.clamp((spec.boostSpeed / 240) * 100, 35, 100));
+      var agiPct = Math.round(M.clamp((spec.turnRate / 2.85) * 100, 35, 100));
+      var spdBar = card.querySelector('[data-stat="speed"]');
+      var agiBar = card.querySelector('[data-stat="agility"]');
+      var payVal = card.querySelector('[data-stat="payload"]');
+      if (spdBar) spdBar.style.width = spdPct + '%';
+      if (agiBar) agiBar.style.width = agiPct + '%';
+      if (payVal) {
+        payVal.textContent = spec.maxMissiles + 'x ' + spec.missileLabel;
+        payVal.classList.toggle('stat-bomb', spec.secondaryType === 'bomb');
+        payVal.classList.toggle('stat-cruise', spec.secondaryType === 'cruise');
+      }
+    }
+  };
+
+  Game.prototype.cycleLoadout = function () {
+    var base = E.AIRCRAFT_SPECS[this.selectedJet];
+    if (!base || !base.multirole) return;
+    var btns = document.querySelectorAll('#loadout-group .pill-btn');
+    if (!btns.length) return;
+    var cur = 0;
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-loadout') === this.selectedLoadout) {
+        cur = i;
+        break;
+      }
+    }
+    btns[(cur + 1) % btns.length].click();
+  };
+
   Game.prototype.startSortie = function () {
     this.sound.init();
     this.sound.setMuted(!this.options.sound);
 
-    this.player = E.createPlayer(this.selectedJet);
+    this.player = E.createPlayer(this.selectedJet, this.selectedLoadout);
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
@@ -498,7 +580,7 @@
   Game.prototype.returnToMenu = function () {
     this.mode = 'MENU';
     this.touch.setVisible(false);
-    this.player = E.createPlayer(this.selectedJet);
+    this.player = E.createPlayer(this.selectedJet, this.selectedLoadout);
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
@@ -714,27 +796,40 @@
     var target = (p.lockTarget && p.lockTarget.alive && p.lockProgress >= 0.75) ? p.lockTarget : null;
     p.missiles--;
 
+    var isCruise = p.spec.secondaryType === 'cruise';
     var side = (p.missiles % 2 === 0) ? -2.2 : 2.2;
     var spawnPos = Vec3.add(p.pos, Vec3.scale(basis.right, side));
     spawnPos = Vec3.add(spawnPos, Vec3.scale(basis.forward, 2.0));
+    if (isCruise) {
+      spawnPos = Vec3.sub(spawnPos, Vec3.scale(basis.up, 1.2));
+    }
 
     this.missiles.push({
       pos: spawnPos,
       dir: basis.forward.slice(),
-      speed: 315,
-      damage: 78,
+      speed: isCruise ? (p.spec.missileSpeed || 255) : 315,
+      damage: p.spec.missileDamage || (isCruise ? 115 : 78),
       fromPlayer: true,
+      isCruise: isCruise,
+      splashRadius: isCruise ? (p.spec.missileSplash || 50) : 0,
+      navalDmgMult: isCruise ? (p.spec.navalDmgMult || 2.0) : 1.0,
+      groundDmgMult: isCruise ? (p.spec.groundDmgMult || 1.5) : 1.0,
       target: target,
-      fuel: 10.0,
-      coastLife: 1.5,
-      turnRate: 4.4
+      fuel: isCruise ? 14.0 : 10.0,
+      coastLife: isCruise ? 2.0 : 1.5,
+      turnRate: isCruise ? (p.spec.missileTurnRate || 2.65) : 4.4
     });
 
     this.sound.playMissileLaunch();
-    if (this.gamepad) this.gamepad.rumble(120, 0.35, 0.55);
-    this.camShake = Math.max(this.camShake, 0.8);
+    if (this.gamepad) this.gamepad.rumble(isCruise ? 160 : 120, isCruise ? 0.45 : 0.35, isCruise ? 0.7 : 0.55);
+    this.camShake = Math.max(this.camShake, isCruise ? 1.1 : 0.8);
     if (target) {
-      this.hud.showRadio(p.spec.callsign + ': FOX TWO! MISSILE AWAY!', 1.8);
+      if (isCruise) {
+        var call = p.spec.missileLabel === 'AGM-65' ? 'RIFLE! MAVERICK AWAY!' : ('BRUISER! ' + p.spec.missileLabel + ' CRUISE AWAY!');
+        this.hud.showRadio(p.spec.callsign + ': ' + call, 1.8);
+      } else {
+        this.hud.showRadio(p.spec.callsign + ': FOX TWO! MISSILE AWAY!', 1.8);
+      }
     }
   };
 
@@ -847,6 +942,108 @@
     if (hitCount >= 2) {
       this.hud.showRadio(this.player.spec.callsign + ': DIRECT HIT! ' + hitCount + ' TARGETS STRUCK!', 2.0);
     }
+  };
+
+  Game.prototype._detonateCruiseMissile = function (ms, directTarget) {
+    var splashR = ms.splashRadius || 48;
+    var hitCount = 0;
+    var navalHit = false;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var en = this.enemies[i];
+      if (!en.alive) continue;
+      var isDirect = (en === directTarget);
+      var d = Vec3.dist(ms.pos, en.pos);
+      var effR = splashR + en.radius;
+      if (isDirect || d < effR) {
+        var falloff = isDirect ? 1.0 : (1.0 - Math.max(0, (d - en.radius) / Math.max(1, splashR)) * 0.58);
+        var mult = 1.0;
+        if (en.type === 'destroyer') {
+          mult = ms.navalDmgMult || 2.0;
+          navalHit = true;
+        } else if (en.isGround) {
+          mult = ms.groundDmgMult || 1.5;
+        }
+        this._damageEnemy(en, Math.round(ms.damage * falloff * mult));
+        hitCount++;
+      }
+    }
+    this.spawnExplosion(ms.pos, 1.9);
+    for (var r = 0; r < 10; r++) {
+      var ang = (r / 10) * Math.PI * 2;
+      var spd = 38 + Math.random() * 20;
+      this.spawnParticle(
+        [ms.pos[0], ms.pos[1] + 1.5, ms.pos[2]],
+        [Math.cos(ang) * spd, 8 + Math.random() * 12, Math.sin(ang) * spd],
+        r % 2 === 0 ? [0.28, 0.90, 1.0] : [1.0, 0.72, 0.22],
+        3.0,
+        0.48
+      );
+    }
+    if (navalHit) {
+      this.hud.showRadio(this.player.spec.callsign + ': DIRECT NAVAL HIT — HEAVY HULL DAMAGE!', 1.9);
+    } else if (hitCount >= 2) {
+      this.hud.showRadio(this.player.spec.callsign + ': CRUISE IMPACT — ' + hitCount + ' TARGETS HIT!', 1.9);
+    }
+  };
+
+  Game.prototype._shouldAutoFireGun = function (p) {
+    var enabled = !!(p.spec.autoFireBuiltIn || this.options.autoFire);
+    if (!enabled || !p.alive || p.gunOverheated) {
+      p.autoFiring = false;
+      return false;
+    }
+    // Smart heat guard: pause before overheating, resume once cooled below 65%
+    if (p.autoFireCooling) {
+      if (p.gunHeat <= 64) {
+        p.autoFireCooling = false;
+      } else {
+        p.autoFiring = false;
+        return false;
+      }
+    } else if (p.gunHeat >= 86) {
+      p.autoFireCooling = true;
+      p.autoFiring = false;
+      return false;
+    }
+
+    var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
+    var bulletSpd = p.speed + (p.spec.cannonSpeedAdd || 460);
+    var coneAngle = p.spec.autoFireBuiltIn ? 0.145 : 0.115; // ~8.3 deg for A-10C, ~6.6 deg general
+    var maxRange = 980;
+
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (!e.alive) continue;
+      var toE = Vec3.sub(e.pos, p.pos);
+      var dist = Vec3.len(toE);
+      if (dist > maxRange || dist < 12) continue;
+
+      var angTol = coneAngle + Math.atan2(e.radius + 4, dist);
+      var minDot = Math.cos(Math.min(0.45, angTol));
+      var directDot = Vec3.dot(basis.forward, Vec3.scale(toE, 1 / dist));
+      if (directDot >= minDot) {
+        p.autoFiring = true;
+        return true;
+      }
+
+      // Also check predicted gun-lead point for moving targets
+      if (e.speed > 5) {
+        var eBasis = M.basisFromEuler(e.yaw || 0, e.pitch || 0, e.roll || 0);
+        var tti = M.clamp(dist / bulletSpd, 0.04, 1.8);
+        var leadVec = [
+          e.pos[0] + eBasis.forward[0] * e.speed * tti - p.pos[0],
+          e.pos[1] + eBasis.forward[1] * e.speed * tti - p.pos[1],
+          e.pos[2] + eBasis.forward[2] * e.speed * tti - p.pos[2]
+        ];
+        var leadLen = Vec3.len(leadVec);
+        if (leadLen > 1 && Vec3.dot(basis.forward, Vec3.scale(leadVec, 1 / leadLen)) >= minDot) {
+          p.autoFiring = true;
+          return true;
+        }
+      }
+    }
+    p.autoFiring = false;
+    return false;
   };
 
   Game.prototype.deployFlares = function () {
@@ -1030,8 +1227,11 @@
     var throttleNorm = (p.speed - p.spec.brakeSpeed) / Math.max(1, p.spec.boostSpeed - p.spec.brakeSpeed);
     this.sound.updateEngine(p.alive, M.clamp(throttleNorm, 0, 1), p.boosting, dt);
 
-    // 2. Autocannon firing (spec-driven — bombers have upgraded basic gun stats)
-    if (input.fireGun && p.alive && !p.gunOverheated && p.gunCooldown <= 0) {
+    // 2. Autocannon firing (manual trigger OR smart Auto-Fire when on target)
+    var autoFireActive = this._shouldAutoFireGun(p);
+    var wantsGun = input.fireGun || autoFireActive;
+    var isHeavyGun = !!(p.spec.isBomber || p.spec.heavyCannon);
+    if (wantsGun && p.alive && !p.gunOverheated && p.gunCooldown <= 0) {
       p.gunCooldown = p.spec.cannonCooldown || 0.085;
       p.gunHeat = Math.min(100, p.gunHeat + (p.spec.cannonHeatPerShot || 4.8));
       if (p.gunHeat >= 100) p.gunOverheated = true;
@@ -1043,11 +1243,11 @@
         basis.forward[1] + (Math.random() - 0.5) * spread,
         basis.forward[2] + (Math.random() - 0.5) * spread
       ]);
-      var gunPos = Vec3.add(p.pos, Vec3.scale(basis.forward, p.spec.isBomber ? 6.5 : 4.5));
+      var gunPos = Vec3.add(p.pos, Vec3.scale(basis.forward, isHeavyGun ? 6.2 : 4.5));
       var bulletSpd = p.speed + (p.spec.cannonSpeedAdd || 460);
       this.spawnBullet(gunPos, fireDir, bulletSpd, p.spec.cannonDmg, true);
-      this.sound.playCannon(p.spec.isBomber);
-      this.camShake = Math.max(this.camShake, p.spec.isBomber ? 0.28 : 0.22);
+      this.sound.playCannon(isHeavyGun);
+      this.camShake = Math.max(this.camShake, isHeavyGun ? 0.28 : 0.22);
     }
 
     // 3. CCIP Bomb Impact Sight & Target Lock-On Scanner
@@ -1159,9 +1359,13 @@
       if (ms.fromPlayer) {
         for (var k = 0; k < this.enemies.length; k++) {
           var tgt = this.enemies[k];
-          if (tgt.alive && Vec3.dist(ms.pos, tgt.pos) < tgt.radius + 6.5) {
-            this._damageEnemy(tgt, ms.damage);
-            this.spawnExplosion(ms.pos, 1.1);
+          if (tgt.alive && Vec3.dist(ms.pos, tgt.pos) < tgt.radius + (ms.isCruise ? 8.5 : 6.5)) {
+            if (ms.isCruise) {
+              this._detonateCruiseMissile(ms, tgt);
+            } else {
+              this._damageEnemy(tgt, ms.damage);
+              this.spawnExplosion(ms.pos, 1.1);
+            }
             mHit = true;
             break;
           }
@@ -1172,11 +1376,18 @@
         mHit = true;
       }
 
-      // Solid mountain impact for missiles
+      // Solid mountain / surface impact for missiles
       if (!mHit) {
         var msTerr = this._getTerrainInfo(ms.pos[0], ms.pos[2]);
         if (msTerr.island && ms.pos[1] < msTerr.height) {
-          this.spawnExplosion(ms.pos, 0.9);
+          if (ms.fromPlayer && ms.isCruise) {
+            this._detonateCruiseMissile(ms, null);
+          } else {
+            this.spawnExplosion(ms.pos, 0.9);
+          }
+          mHit = true;
+        } else if (ms.fromPlayer && ms.isCruise && ms.pos[1] <= 1.5) {
+          this._detonateCruiseMissile(ms, null);
           mHit = true;
         }
       }
@@ -1288,6 +1499,8 @@
     }
 
     var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
+    var isCruise = p.spec.secondaryType === 'cruise';
+    var lockRange = p.spec.missileLockRange || 1450;
     var best = null;
     var bestScore = 0.84; // ~32 deg cone
 
@@ -1296,10 +1509,17 @@
       if (!e.alive) continue;
       var toE = Vec3.sub(e.pos, p.pos);
       var dist = Vec3.len(toE);
-      if (dist > 1450) continue;
+      if (dist > lockRange) continue;
       var dot = Vec3.dot(basis.forward, Vec3.scale(toE, 1 / dist));
-      if (dot > bestScore) {
-        bestScore = dot;
+      if (dot < 0.84) continue;
+      // Cruise missiles / Mavericks strongly prioritize destroyers & ground targets
+      var score = dot;
+      if (isCruise) {
+        if (e.type === 'destroyer') score += 0.14;
+        else if (e.isGround) score += 0.11;
+      }
+      if (score > bestScore) {
+        bestScore = score;
         best = e;
       }
     }
@@ -1447,21 +1667,22 @@
     }
 
     // 6. Bullets / Tracers
+    var isHeavyTracer = !!(p.spec.isBomber || p.spec.heavyCannon);
     for (var b = 0; b < this.bullets.length; b++) {
       var bul = this.bullets[b];
       var bYaw = Math.atan2(bul.dir[0], -bul.dir[2]);
       var bPitch = Math.asin(M.clamp(bul.dir[1], -1, 1));
-      var tint = bul.fromPlayer ? (p.spec.isBomber ? [0.45, 0.96, 1.0] : [1.0, 0.94, 0.45]) : [1.0, 0.25, 0.2];
-      var bScale = bul.fromPlayer ? (p.spec.isBomber ? 1.4 : 1.0) : 1.35;
+      var tint = bul.fromPlayer ? (isHeavyTracer ? [0.45, 0.96, 1.0] : [1.0, 0.94, 0.45]) : [1.0, 0.25, 0.2];
+      var bScale = bul.fromPlayer ? (isHeavyTracer ? 1.4 : 1.0) : 1.35;
       r.drawMesh('tracer', Mat4.fromPose(bul.pos, bYaw, bPitch, 0, bScale), tint, true);
     }
 
-    // 7. Homing Missiles
+    // 7. Homing & Cruise Missiles
     for (var m = 0; m < this.missiles.length; m++) {
       var ms = this.missiles[m];
       var mYaw = Math.atan2(ms.dir[0], -ms.dir[2]);
       var mPitch = Math.asin(M.clamp(ms.dir[1], -1, 1));
-      r.drawMesh('missile', Mat4.fromPose(ms.pos, mYaw, mPitch, 0, 1.4));
+      r.drawMesh(ms.isCruise ? 'cruiseMissile' : 'missile', Mat4.fromPose(ms.pos, mYaw, mPitch, 0, ms.isCruise ? 1.55 : 1.4));
     }
 
     // 7b. Guided Bombs (B-1B / B-21)
