@@ -170,7 +170,8 @@
       turn: 0,
       boost: false,
       brake: false,
-      fireGun: false
+      fireGun: false,
+      fireSecondary: false
     });
   };
 
@@ -313,11 +314,13 @@
 
     if (!btnA) this._suppressA = false;
     var fireGun = !!((btnA && !this._suppressA) || btnRB);
+    var isSleigh = !!(this.game.player && this.game.player.spec.primaryBomb);
+    var fireSecondary = !!(isSleigh && btnB);
     var boost = !!btnRT;
     var brake = !!btnLT;
 
     // Edge-triggered tactical actions
-    if (justB) {
+    if (justB && !isSleigh) {
       this.game.firePlayerMissile();
     }
     if (justX || justLB) {
@@ -328,7 +331,7 @@
     }
 
     var anyInput = Math.abs(turn) > 0.01 || Math.abs(pitch) > 0.01 ||
-      fireGun || boost || brake || justB || justX || justLB || justY;
+      fireGun || fireSecondary || boost || brake || justB || justX || justLB || justY;
 
     if (anyInput) {
       // Prevent mouse cursor position from overriding controller steering
@@ -344,7 +347,8 @@
       pitch: pitch,
       boost: boost,
       brake: brake,
-      fireGun: fireGun
+      fireGun: fireGun,
+      fireSecondary: fireSecondary
     });
   };
 

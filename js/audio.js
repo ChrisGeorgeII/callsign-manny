@@ -82,7 +82,7 @@
     }
   };
 
-  SoundEngine.prototype.updateEngine = function (active, throttleNorm, boosting, dt) {
+  SoundEngine.prototype.updateEngine = function (active, throttleNorm, boosting, dt, isSleigh) {
     if (!this.ctx || !this.engineGain) return;
     var t = this.ctx.currentTime;
     if (!active || this.muted) {
@@ -90,12 +90,20 @@
       this.engineNoiseGain.gain.setTargetAtTime(0, t, 0.08);
       return;
     }
-    var targetFreq = 62 + throttleNorm * 45 + (boosting ? 35 : 0);
-    var targetFilter = 160 + throttleNorm * 240 + (boosting ? 380 : 0);
-    this.engineOsc.frequency.setTargetAtTime(targetFreq, t, 0.06);
-    this.engineFilter.frequency.setTargetAtTime(targetFilter, t, 0.06);
-    this.engineGain.gain.setTargetAtTime(0.08 + throttleNorm * 0.05, t, 0.08);
-    this.engineNoiseGain.gain.setTargetAtTime(boosting ? 0.24 : 0.10 + throttleNorm * 0.05, t, 0.08);
+    if (isSleigh) {
+      // Soft wintry wind whoosh for Santa's sleigh
+      var windFilter = 260 + throttleNorm * 320 + (boosting ? 420 : 0);
+      this.engineFilter.frequency.setTargetAtTime(windFilter, t, 0.08);
+      this.engineGain.gain.setTargetAtTime(0.0, t, 0.08);
+      this.engineNoiseGain.gain.setTargetAtTime(boosting ? 0.14 : 0.06 + throttleNorm * 0.04, t, 0.08);
+    } else {
+      var targetFreq = 62 + throttleNorm * 45 + (boosting ? 35 : 0);
+      var targetFilter = 160 + throttleNorm * 240 + (boosting ? 380 : 0);
+      this.engineOsc.frequency.setTargetAtTime(targetFreq, t, 0.06);
+      this.engineFilter.frequency.setTargetAtTime(targetFilter, t, 0.06);
+      this.engineGain.gain.setTargetAtTime(0.08 + throttleNorm * 0.05, t, 0.08);
+      this.engineNoiseGain.gain.setTargetAtTime(boosting ? 0.24 : 0.10 + throttleNorm * 0.05, t, 0.08);
+    }
 
     if (this._lockBeepTimer > 0) this._lockBeepTimer -= dt;
     if (this._warnBeepTimer > 0) this._warnBeepTimer -= dt;
@@ -139,6 +147,80 @@
     g.connect(this.master);
     osc.start(t);
     osc.stop(t + 0.48);
+  };
+
+  SoundEngine.prototype.playPresentDrop = function () {
+    if (!this.ctx || this.muted) return;
+    var t = this.ctx.currentTime;
+
+    // Cheerful sleigh-bell chime triad + playful drop whistle
+    var notes = [1318.5, 1568.0, 2093.0]; // E6, G6, C7 jingle sparkle
+    for (var i = 0; i < notes.length; i++) {
+      var bell = this.ctx.createOscillator();
+      bell.type = 'triangle';
+      var st = t + i * 0.032;
+      bell.frequency.setValueAtTime(notes[i] + (Math.random() - 0.5) * 28, st);
+
+      var bg = this.ctx.createGain();
+      bg.gain.setValueAtTime(0.13, st);
+      bg.gain.exponentialRampToValueAtTime(0.001, st + 0.24);
+
+      bell.connect(bg);
+      bg.connect(this.master);
+      bell.start(st);
+      bell.stop(st + 0.26);
+    }
+
+    var whistle = this.ctx.createOscillator();
+    whistle.type = 'sine';
+    whistle.frequency.setValueAtTime(620, t + 0.04);
+    whistle.frequency.exponentialRampToValueAtTime(220, t + 0.34);
+
+    var wg = this.ctx.createGain();
+    wg.gain.setValueAtTime(0.12, t + 0.04);
+    wg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+
+    whistle.connect(wg);
+    wg.connect(this.master);
+    whistle.start(t + 0.04);
+    whistle.stop(t + 0.38);
+  };
+
+  SoundEngine.prototype.playSnowballCannon = function () {
+    if (!this.ctx || this.muted) return;
+    var t = this.ctx.currentTime;
+
+    var osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420 + Math.random() * 45, t);
+    osc.frequency.exponentialRampToValueAtTime(140, t + 0.065);
+
+    var g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.19, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(t);
+    osc.stop(t + 0.075);
+  };
+
+  SoundEngine.prototype.playFestiveExplosion = function (scale) {
+    this.playExplosion(scale);
+    if (!this.ctx || this.muted) return;
+    var t = this.ctx.currentTime;
+    // Twinkling festive chime pop over the boom
+    var chime = this.ctx.createOscillator();
+    chime.type = 'sine';
+    chime.frequency.setValueAtTime(1046.5, t + 0.04);
+    chime.frequency.setValueAtTime(1568.0, t + 0.11);
+    var g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.11, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    chime.connect(g);
+    g.connect(this.master);
+    chime.start(t + 0.04);
+    chime.stop(t + 0.35);
   };
 
   SoundEngine.prototype.playMissileLaunch = function () {

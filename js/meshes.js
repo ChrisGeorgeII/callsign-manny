@@ -821,6 +821,357 @@
     return b.build();
   }
 
+  // =========================================================
+  // LEVEL 3: CHRISTMAS THEME (SANTA'S SLEIGH, PRESENTS, HOUSES & HOLIDAY FOES)
+  // =========================================================
+
+  // SANTA'S SLEIGH + REINDEER TEAM (nose points -Z)
+  function buildSantaSleigh() {
+    var b = new MeshBuilder();
+    var red = [0.88, 0.12, 0.14];
+    var darkRed = [0.62, 0.08, 0.10];
+    var gold = [0.98, 0.80, 0.22];
+    var white = [0.96, 0.97, 1.0];
+    var skin = [0.96, 0.78, 0.64];
+    var sack = [0.46, 0.28, 0.15];
+    var green = [0.14, 0.68, 0.26];
+    var blue = [0.20, 0.56, 0.96];
+    var deer = [0.52, 0.34, 0.20];
+    var antler = [0.76, 0.64, 0.46];
+    var rudolphNose = [1.0, 0.14, 0.12];
+
+    // Twin curved gold runners underneath sleigh
+    b.box(-1.35, -0.85, 1.2, 0.18, 0.18, 6.4, gold);
+    b.box(1.35, -0.85, 1.2, 0.18, 0.18, 6.4, gold);
+    // Upturned runner tips at front
+    b.prismZ(-2.55, 0.18, 0.18, -1.9, 0.18, 0.18, -0.25, -0.85, gold);
+    // Runner struts
+    b.box(-1.35, -0.45, -0.6, 0.14, 0.7, 0.18, gold);
+    b.box(1.35, -0.45, -0.6, 0.14, 0.7, 0.18, gold);
+    b.box(-1.35, -0.45, 2.8, 0.14, 0.7, 0.18, gold);
+    b.box(1.35, -0.45, 2.8, 0.14, 0.7, 0.18, gold);
+
+    // Classic red sleigh hull + high curved back
+    b.prismZ(-2.2, 2.2, 0.85, -0.8, 2.7, 1.1, 0.15, 0.1, red);
+    b.box(0, 0.15, 1.3, 2.75, 1.05, 4.2, red);
+    b.box(0, 0.85, 3.25, 2.75, 1.2, 0.45, darkRed);
+    // Gold side rails
+    b.box(-1.42, 0.72, 1.3, 0.16, 0.18, 4.4, gold);
+    b.box(1.42, 0.72, 1.3, 0.16, 0.18, 4.4, gold);
+
+    // Overflowing toy sack & colorful gift boxes in back
+    b.box(0, 1.15, 2.25, 2.0, 1.35, 1.65, sack);
+    b.box(-0.55, 1.95, 2.05, 0.65, 0.65, 0.65, green);
+    b.box(0.45, 2.0, 2.35, 0.7, 0.7, 0.7, blue);
+    b.box(0.0, 2.15, 1.75, 0.55, 0.55, 0.55, gold);
+
+    // Santa Claus seated in the sleigh!
+    b.box(0, 1.1, 0.45, 1.25, 1.2, 0.95, red);      // Jolly red torso
+    b.box(0, 0.95, 0.45, 1.32, 0.22, 1.0, [0.12, 0.12, 0.14]); // Black belt
+    b.box(0, 0.95, -0.06, 0.34, 0.28, 0.1, gold);  // Gold belt buckle
+    b.box(0, 1.85, 0.4, 0.72, 0.68, 0.68, skin);   // Head
+    b.box(0, 1.66, 0.02, 0.76, 0.52, 0.32, white); // Bushy white beard
+    b.box(0, 2.22, 0.4, 0.84, 0.20, 0.82, white);  // Hat brim
+    b.prismZ(0.15, 0.62, 0.55, 0.95, 0.18, 0.18, 2.52, 2.65, red); // Hat cone
+    b.box(0, 2.68, 1.02, 0.28, 0.28, 0.28, white); // White pom-pom
+
+    // Reins connecting sleigh to reindeer team
+    b.box(-0.95, 0.45, -4.6, 0.06, 0.06, 5.4, gold);
+    b.box(0.95, 0.45, -4.6, 0.06, 0.06, 5.4, gold);
+
+    // Helper to stamp a low-poly flying reindeer at (rx, ry, rz)
+    function addReindeer(rx, ry, rz, isRudolph) {
+      b.box(rx, ry, rz, 0.62, 0.68, 1.55, deer);           // Body
+      b.box(rx, ry + 0.52, rz - 0.62, 0.38, 0.58, 0.44, deer); // Neck
+      b.box(rx, ry + 0.78, rz - 0.92, 0.42, 0.38, 0.68, deer); // Head
+      // Antlers
+      b.box(rx - 0.24, ry + 1.18, rz - 0.78, 0.08, 0.48, 0.08, antler);
+      b.box(rx + 0.24, ry + 1.18, rz - 0.78, 0.08, 0.48, 0.08, antler);
+      b.box(rx - 0.36, ry + 1.32, rz - 0.80, 0.26, 0.08, 0.08, antler);
+      b.box(rx + 0.36, ry + 1.32, rz - 0.80, 0.26, 0.08, 0.08, antler);
+      // Tucked flying legs
+      b.box(rx - 0.2, ry - 0.45, rz - 0.45, 0.14, 0.45, 0.18, deer);
+      b.box(rx + 0.2, ry - 0.45, rz - 0.45, 0.14, 0.45, 0.18, deer);
+      b.box(rx - 0.2, ry - 0.45, rz + 0.48, 0.14, 0.45, 0.18, deer);
+      b.box(rx + 0.2, ry - 0.45, rz + 0.48, 0.14, 0.45, 0.18, deer);
+      // Red collar + Rudolph's glowing red nose!
+      b.box(rx, ry + 0.28, rz - 0.58, 0.48, 0.14, 0.48, red);
+      if (isRudolph) {
+        b.box(rx, ry + 0.76, rz - 1.32, 0.28, 0.28, 0.28, rudolphNose);
+      }
+    }
+
+    // 2 pairs of reindeer + Rudolph leading the wedge out front!
+    addReindeer(-1.05, 0.15, -3.9, false);
+    addReindeer(1.05, 0.15, -3.9, false);
+    addReindeer(-1.05, 0.22, -6.3, false);
+    addReindeer(1.05, 0.22, -6.3, false);
+    addReindeer(0.0, 0.32, -8.5, true); // Rudolph!
+
+    return b.build();
+  }
+
+  // WRAPPED PRESENT BOX BOMB (colorful box + cross ribbons + top bow)
+  function buildPresent(boxCol, ribbonCol) {
+    var b = new MeshBuilder();
+    b.box(0, 0, 0, 1.9, 1.7, 1.9, boxCol);
+    // Crossed wrapping ribbons
+    b.box(0, 0, 0, 2.02, 1.78, 0.38, ribbonCol);
+    b.box(0, 0, 0, 0.38, 1.78, 2.02, ribbonCol);
+    // 3D festive bow loops on top
+    b.box(-0.42, 1.05, 0, 0.65, 0.38, 0.36, ribbonCol);
+    b.box(0.42, 1.05, 0, 0.65, 0.38, 0.36, ribbonCol);
+    b.box(0, 1.05, -0.42, 0.36, 0.38, 0.65, ribbonCol);
+    b.box(0, 1.05, 0.42, 0.36, 0.38, 0.65, ribbonCol);
+    return b.build();
+  }
+
+  // LEVEL 3 SNOWY GROUND TILE (Moonlit winter snowfield)
+  function buildSnowGround() {
+    var b = new MeshBuilder();
+    var size = 5600;
+    var step = 280;
+    var half = size * 0.5;
+    var cA = [0.76, 0.84, 0.94];
+    var cB = [0.70, 0.79, 0.90];
+    var cC = [0.81, 0.88, 0.96];
+    for (var x = -half; x < half; x += step) {
+      for (var z = -half; z < half; z += step) {
+        var idx = Math.abs(Math.round(x / step) * 3 + Math.round(z / step) * 5) % 3;
+        var col = idx === 0 ? cA : (idx === 1 ? cB : cC);
+        b.quad(
+          [x, 0, z],
+          [x, 0, z + step],
+          [x + step, 0, z + step],
+          [x + step, 0, z],
+          col
+        );
+      }
+    }
+    return b.build();
+  }
+
+  // SNOW-CAPPED PINE MOUNTAIN (Level 3 terrain obstacle)
+  function buildSnowMountain(seed) {
+    var b = new MeshBuilder();
+    var pineCol = [0.10, 0.28, 0.22];
+    var rockCol = [0.34, 0.40, 0.50];
+    var snowCol = [0.90, 0.94, 0.99];
+
+    var sides = 8;
+    var rBase = 1.0;
+    var rMid = 0.60;
+    var rTop = 0.22;
+    var hMid = 0.34;
+    var hTop = 0.78;
+    var hPeak = 1.0;
+
+    function ringPt(i, radius, y, jitter) {
+      var ang = (i / sides) * Math.PI * 2;
+      var j = 1.0 + Math.sin(ang * 3 + seed) * jitter;
+      return [Math.cos(ang) * radius * j, y, Math.sin(ang) * radius * j];
+    }
+
+    var peak = [0, hPeak, 0];
+    for (var i = 0; i < sides; i++) {
+      var next = (i + 1) % sides;
+      var p0 = ringPt(i, rBase, 0.0, 0.16);
+      var p1 = ringPt(next, rBase, 0.0, 0.16);
+      var m0 = ringPt(i, rMid, hMid, 0.14);
+      var m1 = ringPt(next, rMid, hMid, 0.14);
+      var t0 = ringPt(i, rTop, hTop, 0.10);
+      var t1 = ringPt(next, rTop, hTop, 0.10);
+
+      b.quad(p0, m0, m1, p1, pineCol);
+      b.quad(m0, t0, t1, m1, rockCol);
+      b.tri(t0, peak, t1, snowCol);
+    }
+    return b.build();
+  }
+
+  // CHRISTMAS HOUSE TARGET (Snowy roof, chimney, warm glowing yellow windows, decorated pine)
+  function buildXmasHouse() {
+    var b = new MeshBuilder();
+    var wall = [0.68, 0.32, 0.22];
+    var trim = [0.92, 0.94, 0.98];
+    var roof = [0.94, 0.96, 1.0];
+    var roofRed = [0.76, 0.16, 0.16];
+    var winGlow = [1.0, 0.88, 0.30];
+    var door = [0.42, 0.22, 0.12];
+    var brick = [0.56, 0.18, 0.14];
+    var pine = [0.10, 0.46, 0.22];
+    var gold = [1.0, 0.84, 0.20];
+
+    // Main house walls
+    b.box(0, 5.5, 0, 15.0, 11.0, 13.0, wall);
+    // Warm glowing yellow windows (front, back, sides)
+    b.box(-4.2, 6.2, -6.6, 2.8, 3.0, 0.3, winGlow);
+    b.box(4.2, 6.2, -6.6, 2.8, 3.0, 0.3, winGlow);
+    b.box(-4.2, 6.2, 6.6, 2.8, 3.0, 0.3, winGlow);
+    b.box(4.2, 6.2, 6.6, 2.8, 3.0, 0.3, winGlow);
+    b.box(-7.6, 6.2, 0, 0.3, 3.0, 3.8, winGlow);
+    b.box(7.6, 6.2, 0, 0.3, 3.0, 3.8, winGlow);
+    // Front door + festive red/green wreath
+    b.box(0, 3.4, -6.6, 2.8, 5.6, 0.35, door);
+    b.box(0, 4.4, -6.85, 1.3, 1.3, 0.25, pine);
+    // Pitched snowy roof (prism tapering to ridge along Z)
+    b.prismZ(-7.4, 17.4, 1.2, 7.4, 17.4, 1.2, 11.4, 11.4, roofRed);
+    b.prismZ(-7.2, 16.4, 3.0, 7.2, 16.4, 3.0, 13.0, 13.0, roof);
+    b.prismZ(-7.0, 9.6, 3.2, 7.0, 9.6, 3.2, 15.6, 15.6, roof);
+    b.prismZ(-6.8, 3.0, 2.2, 6.8, 3.0, 2.2, 17.6, 17.6, trim);
+    // Brick chimney with snow rim
+    b.box(4.8, 16.4, 2.5, 2.6, 5.2, 2.6, brick);
+    b.box(4.8, 19.1, 2.5, 3.0, 0.7, 3.0, roof);
+    // Decorated Christmas tree in front yard
+    b.box(-10.8, 2.2, -5.0, 1.2, 4.4, 1.2, door);
+    b.box(-10.8, 5.2, -5.0, 5.2, 3.2, 5.2, pine);
+    b.box(-10.8, 8.2, -5.0, 3.6, 2.8, 3.6, pine);
+    b.box(-10.8, 10.6, -5.0, 2.0, 2.2, 2.0, pine);
+    b.box(-10.8, 12.2, -5.0, 1.1, 1.1, 1.1, gold);
+    return b.build();
+  }
+
+  // CHRISTMAS MANSION / TOWN HALL (Wave 3 heavy house target)
+  function buildXmasMansion() {
+    var b = new MeshBuilder();
+    var wall = [0.76, 0.66, 0.54];
+    var red = [0.82, 0.16, 0.18];
+    var roof = [0.94, 0.96, 1.0];
+    var winGlow = [1.0, 0.88, 0.30];
+    var gold = [1.0, 0.82, 0.22];
+
+    // Grand hall base + side wings
+    b.box(0, 6.5, 0, 24.0, 13.0, 14.0, wall);
+    b.box(-13.0, 5.0, 2.0, 8.0, 10.0, 12.0, wall);
+    b.box(13.0, 5.0, 2.0, 8.0, 10.0, 12.0, wall);
+    // Snow roofs + red festive eaves
+    b.box(0, 13.8, 0, 25.4, 1.6, 15.4, red);
+    b.box(0, 16.0, 0, 21.0, 3.0, 12.0, roof);
+    b.box(-13.0, 11.2, 2.0, 9.0, 2.4, 13.0, roof);
+    b.box(13.0, 11.2, 2.0, 9.0, 2.4, 13.0, roof);
+    // Central clock / bell steeple
+    b.box(0, 20.5, 0, 6.8, 6.8, 6.8, red);
+    b.box(0, 24.8, 0, 4.4, 2.6, 4.4, roof);
+    b.box(0, 27.0, 0, 1.8, 2.2, 1.8, gold);
+    // Rows of glowing warm windows
+    for (var wx = -8; wx <= 8; wx += 4) {
+      b.box(wx, 5.2, -7.2, 2.2, 2.8, 0.3, winGlow);
+      b.box(wx, 9.6, -7.2, 2.2, 2.8, 0.3, winGlow);
+      b.box(wx, 5.2, 7.2, 2.2, 2.8, 0.3, winGlow);
+      b.box(wx, 9.6, 7.2, 2.2, 2.8, 0.3, winGlow);
+    }
+    b.box(0, 20.5, -3.55, 2.8, 2.8, 0.3, winGlow);
+    return b.build();
+  }
+
+  // GRINCH AA SNOWMAN (Flak turret enemy)
+  function buildGrinchSnowman() {
+    var b = new MeshBuilder();
+    var snow = [0.92, 0.95, 1.0];
+    var grinch = [0.22, 0.72, 0.20];
+    var dark = [0.14, 0.15, 0.18];
+    var red = [0.92, 0.18, 0.16];
+    var carrot = [1.0, 0.48, 0.10];
+
+    // Stacked snowman body
+    b.box(0, 3.2, 0, 8.6, 6.4, 8.6, snow);
+    b.box(0, 8.6, 0, 6.4, 4.8, 6.4, snow);
+    b.box(0, 12.6, 0, 4.4, 3.8, 4.4, snow);
+    // Grinch-green scarf
+    b.box(0, 10.7, 0, 5.4, 1.1, 5.4, grinch);
+    // Evil eyes + carrot nose
+    b.box(-1.0, 13.2, -2.3, 0.7, 0.7, 0.3, red);
+    b.box(1.0, 13.2, -2.3, 0.7, 0.7, 0.3, red);
+    b.box(0, 12.2, -3.2, 0.75, 0.75, 2.2, carrot);
+    // Top hat with red band
+    b.box(0, 14.7, 0, 5.8, 0.6, 5.8, dark);
+    b.box(0, 16.5, 0, 3.8, 3.2, 3.8, dark);
+    b.box(0, 15.3, 0, 4.0, 0.7, 4.0, red);
+    // Twin candy-cane AA flak cannons mounted on shoulders
+    b.box(-4.2, 9.6, -2.5, 1.0, 1.0, 6.5, red);
+    b.box(4.2, 9.6, -2.5, 1.0, 1.0, 6.5, red);
+    b.box(-4.2, 9.6, -4.5, 1.1, 1.1, 1.4, snow);
+    b.box(4.2, 9.6, -4.5, 1.1, 1.1, 1.4, snow);
+    return b.build();
+  }
+
+  // NAUGHTY-LIST SAM BATTERY (Weaponized Christmas Tree Launcher)
+  function buildNaughtySam() {
+    var b = new MeshBuilder();
+    var pine = [0.10, 0.44, 0.20];
+    var base = [0.46, 0.14, 0.14];
+    var red = [0.94, 0.18, 0.16];
+    var white = [0.96, 0.96, 1.0];
+    var gold = [1.0, 0.84, 0.22];
+
+    // Armored sleigh base
+    b.box(0, 1.6, 0, 9.2, 3.2, 11.0, base);
+    // Tiered Christmas tree camo tower
+    b.box(0, 5.2, 0.5, 8.2, 4.0, 8.2, pine);
+    b.box(0, 8.8, 0.5, 6.0, 3.6, 6.0, pine);
+    b.box(0, 11.8, 0.5, 3.8, 2.8, 3.8, pine);
+    // Glowing star radar on top
+    b.box(0, 14.2, 0.5, 2.2, 2.2, 0.8, gold);
+    // Angled candy-cane SAM tubes sticking out front
+    b.prismZ(-3.2, 4.2, 1.8, 1.8, 4.2, 1.8, 9.5, 5.5, white);
+    b.box(0, 9.8, -3.2, 4.4, 1.2, 1.0, red);
+    return b.build();
+  }
+
+  // GRINCH PATROL SLEIGH-FIGHTER (Aerial enemy in Level 3)
+  function buildGrinchFighter() {
+    var b = new MeshBuilder();
+    var grinch = [0.22, 0.68, 0.18];
+    var dark = [0.16, 0.24, 0.16];
+    var red = [0.90, 0.16, 0.16];
+    var glow = [1.0, 0.86, 0.18];
+
+    b.prismZ(-5.2, 0.20, 0.20, -1.6, 1.6, 0.9, -0.05, 0.0, grinch);
+    b.prismZ(-1.6, 1.7, 0.95, 3.4, 1.4, 0.7, 0.0, 0.0, dark);
+    b.box(0, 0.55, -0.8, 0.9, 0.45, 1.8, glow);
+    b.mirrorWing([0.8, -1.2], [0.8, 1.8], [5.2, -0.6], [4.9, 0.9], 0.0, -0.1, 0.16, grinch);
+    b.mirrorWing([0.7, 2.0], [0.7, 3.4], [2.6, 2.9], [2.5, 3.5], 0.0, 0.0, 0.12, red);
+    b.mirrorFin(0.7, 1.2, 0.35, 1.9, 1.6, 3.2, 2.3, 3.4, red);
+    return b.build();
+  }
+
+  // LEVEL 3 BOSS: ABOMINABLE SNOWMAN FORTRESS (Giant mobile evil snowman citadel)
+  function buildSnowmanBoss() {
+    var b = new MeshBuilder();
+    var snow = [0.90, 0.94, 0.99];
+    var ice = [0.64, 0.84, 0.98];
+    var grinch = [0.18, 0.62, 0.20];
+    var dark = [0.12, 0.14, 0.18];
+    var red = [0.96, 0.16, 0.16];
+    var carrot = [1.0, 0.48, 0.10];
+
+    // Giant sleigh-fortress treads
+    b.box(-14.0, 2.8, 0, 5.0, 5.6, 34.0, grinch);
+    b.box(14.0, 2.8, 0, 5.0, 5.6, 34.0, grinch);
+    b.box(0, 4.2, 0, 26.0, 5.0, 28.0, ice);
+
+    // Colossal snowman citadel tiers
+    b.box(0, 12.0, 0, 20.0, 11.0, 20.0, snow);
+    b.box(0, 21.5, 0, 14.5, 9.0, 14.5, snow);
+    b.box(0, 29.0, 0, 10.5, 7.2, 10.5, snow);
+    // Giant Grinch scarf
+    b.box(0, 25.5, 0, 12.8, 2.0, 12.8, grinch);
+    // Glowing angry red eyes + massive carrot cannon nose
+    b.box(-2.4, 30.2, -5.5, 1.8, 1.6, 0.6, red);
+    b.box(2.4, 30.2, -5.5, 1.8, 1.6, 0.6, red);
+    b.prismZ(-12.2, 0.5, 0.5, -5.2, 2.2, 2.2, 28.2, 28.6, carrot);
+    // Giant black top-hat command tower with glowing red band
+    b.box(0, 33.2, 0, 14.5, 1.4, 14.5, dark);
+    b.box(0, 37.8, 0, 9.6, 8.0, 9.6, dark);
+    b.box(0, 35.0, 0, 10.2, 1.8, 10.2, red);
+    // Twin heavy candy-cane shoulder flak turrets
+    b.box(-12.5, 20.0, -4.0, 4.2, 3.8, 7.0, red);
+    b.box(12.5, 20.0, -4.0, 4.2, 3.8, 7.0, red);
+    b.box(-12.5, 20.4, -12.0, 1.4, 1.4, 11.0, snow);
+    b.box(12.5, 20.4, -12.0, 1.4, 1.4, 11.0, snow);
+    return b.build();
+  }
+
   IH.Meshes = {
     createAll: function () {
       return {
@@ -833,6 +1184,7 @@
         a10c: buildA10C(),
         f18f: buildFA18F(),
         f35: buildF35(),
+        santaSleigh: buildSantaSleigh(),
         enemyFighter: buildEnemyFighter(),
         bomber: buildBomber(),
         destroyer: buildDestroyer(),
@@ -842,16 +1194,28 @@
         aaTurret: buildAATurret(),
         bunker: buildBunker(),
         landBoss: buildLandBoss(),
+        xmasHouse: buildXmasHouse(),
+        xmasMansion: buildXmasMansion(),
+        grinchSnowman: buildGrinchSnowman(),
+        naughtySam: buildNaughtySam(),
+        grinchFighter: buildGrinchFighter(),
+        snowmanBoss: buildSnowmanBoss(),
         islandA: buildIsland(1.3),
         islandB: buildIsland(4.7),
         mesaA: buildMesa(2.1),
         mesaB: buildMesa(5.4),
+        snowMountainA: buildSnowMountain(1.9),
+        snowMountainB: buildSnowMountain(5.1),
         cloud: buildCloud(),
         ocean: buildOcean(),
         land: buildLand(),
+        snowGround: buildSnowGround(),
         missile: buildMissile(),
         cruiseMissile: buildCruiseMissile(),
         bomb: buildBomb(),
+        presentRed: buildPresent([0.92, 0.14, 0.16], [1.0, 0.84, 0.22]),
+        presentGreen: buildPresent([0.14, 0.72, 0.26], [0.96, 0.16, 0.18]),
+        presentBlue: buildPresent([0.18, 0.56, 0.96], [1.0, 0.92, 0.28]),
         tracer: buildTracer(),
         particle: buildOctahedron()
       };

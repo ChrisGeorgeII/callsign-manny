@@ -420,10 +420,14 @@
     ctx.fill();
 
     // CCIP label
+    var isSleigh = !!(state.player && state.player.spec.isSleigh);
     ctx.font = this._font(onTarget && hasBombs ? 11 : 10, true);
     ctx.textAlign = 'center';
-    ctx.fillStyle = (onTarget && hasBombs) ? '#ff5548' : '#ffd147';
-    ctx.fillText((onTarget && hasBombs) ? 'DROP — IN BLAST ZONE' : ('CCIP ' + state.player.spec.missileLabel), p.x, p.y + r + 14 * s);
+    ctx.fillStyle = (onTarget && hasBombs) ? (isSleigh ? '#39ff14' : '#ff5548') : '#ffd147';
+    var ccipLabel = isSleigh
+      ? (onTarget ? 'DROP PRESENT [LMB]!' : 'PRESENT DROP ZONE')
+      : ((onTarget && hasBombs) ? 'DROP — IN BLAST ZONE' : ('CCIP ' + state.player.spec.missileLabel));
+    ctx.fillText(ccipLabel, p.x, p.y + r + 14 * s);
   };
 
   HUD.prototype._drawCompassAndHeader = function (ctx, w, player, state) {
@@ -458,7 +462,8 @@
     ctx.fillStyle = '#38e8ff';
     ctx.fillText('L' + (state.level || 1) + ' W' + state.wave + ' // ' + state.waveTitle, m + 10 * s, m + 17 * s);
     ctx.fillStyle = '#eef8f3';
-    ctx.fillText((state.level === 2 ? 'TARGETS LEFT: ' : 'BANDITS LEFT: ') + state.enemies.length, m + 10 * s, m + 37 * s);
+    var leftLbl = state.level === 3 ? 'DELIVERIES LEFT: ' : (state.level === 2 ? 'TARGETS LEFT: ' : 'BANDITS LEFT: ');
+    ctx.fillText(leftLbl + state.enemies.length, m + 10 * s, m + 37 * s);
 
     // Top-right Score & Difficulty
     var rw = 215 * s;
@@ -470,7 +475,7 @@
     ctx.fillStyle = '#ffb000';
     ctx.fillText('SCORE ' + String(state.score).padStart(6, '0'), w - m - 10 * s, m + 17 * s);
     ctx.fillStyle = '#a6c0b4';
-    ctx.fillText(state.difficulty.label + '  |  SPLASHES: ' + state.kills, w - m - 10 * s, m + 37 * s);
+    ctx.fillText(state.difficulty.label + (state.level === 3 ? '  |  GIFTS: ' : '  |  SPLASHES: ') + state.kills, w - m - 10 * s, m + 37 * s);
   };
 
   HUD.prototype._drawFlightTapes = function (ctx, w, h, player) {
@@ -539,7 +544,7 @@
       if (p.visible) {
         var r = (e.isBoss ? 34 : (e.type === 'fighter' ? 20 : 25)) * s;
         var arm = Math.max(7 * s, r * 0.36);
-        var col = isLocked ? '#ff2d20' : (isLockTarget ? '#ffb800' : (e.isBoss ? '#ff3b7a' : (e.isGround ? '#ffb800' : '#39ff14')));
+        var col = isLocked ? '#ff2d20' : (isLockTarget ? '#ffb800' : (e.isBoss ? '#ff3b7a' : (e.isHouse ? '#ffd147' : (e.isGround ? '#ffb800' : '#39ff14'))));
         var lw = (isLocked ? 3.4 : (isLockTarget ? 2.8 : 2.5)) * s;
 
         // Subtle target interior highlight when acquiring/locked
@@ -726,7 +731,9 @@
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.font = this._font(12, true);
-    var bossTitle = boss.type === 'landBoss' ? 'IRON DREADNOUGHT' : 'AIRBORNE COMMAND FORTRESS';
+    var bossTitle = boss.type === 'snowmanBoss'
+      ? 'ABOMINABLE SNOWMAN FORTRESS'
+      : (boss.type === 'landBoss' ? 'IRON DREADNOUGHT' : 'AIRBORNE COMMAND FORTRESS');
     ctx.fillText(bossTitle + '  ' + Math.ceil((boss.hp / boss.maxHp) * 100) + '%', w * 0.5, y + bh * 0.5);
   };
 
@@ -891,20 +898,23 @@
     var barX = x + 94 * s;
     var barW = pw - 108 * s;
 
-    // Hull bar
+    // Hull / Sleigh bar
+    var isSleigh = !!player.spec.isSleigh;
     var hullPct = Math.max(0, player.hull / player.maxHull);
     ctx.font = this._font(11, true);
     ctx.fillStyle = '#eef8f3';
-    ctx.fillText('HULL ' + Math.ceil(hullPct * 100) + '%', x + 12 * s, y + 40 * s);
+    ctx.fillText((isSleigh ? 'SLEIGH ' : 'HULL ') + Math.ceil(hullPct * 100) + '%', x + 12 * s, y + 40 * s);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(barX, y + 34 * s, barW, 10 * s);
     ctx.fillStyle = hullPct < 0.3 ? '#ff3b30' : (hullPct < 0.6 ? '#ffb000' : '#39ff14');
     ctx.fillRect(barX, y + 34 * s, barW * hullPct, 10 * s);
 
-    // Autocannon Heat (Vulcan, 25mm/30mm, or GAU-8)
+    // Autocannon / Snowball Cannon Heat
     var hasAutoFire = !!(player.spec.autoFireBuiltIn || (options && options.autoFire));
     var isHeavyCannon = !!(player.spec.isBomber || player.spec.heavyCannon);
-    var gunLbl = player.gunOverheated ? 'OVERHEAT' : ((player.spec.cannonLabel || 'VULCAN') + (hasAutoFire ? ' [A]' : ''));
+    var gunLbl = player.gunOverheated
+      ? 'OVERHEAT'
+      : ((player.spec.cannonLabel || 'VULCAN') + (isSleigh ? ' [RMB]' : (hasAutoFire ? ' [A]' : '')));
     ctx.fillStyle = player.gunOverheated ? '#ff3b30' : (player.autoFiring ? '#38e8ff' : '#eef8f3');
     ctx.fillText(gunLbl, x + 12 * s, y + 62 * s);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
@@ -912,24 +922,32 @@
     ctx.fillStyle = player.gunOverheated ? '#ff3b30' : (isHeavyCannon ? '#38e8ff' : '#ffb000');
     ctx.fillRect(barX, y + 57 * s, barW * (player.gunHeat / 100), 9 * s);
 
-    // Missiles, Cruise Missiles, or Bombs
+    // Missiles, Cruise Missiles, Bombs, or Unlimited Presents
     var isBombLoadout = player.spec.secondaryType === 'bomb';
     var isCruiseLoadout = player.spec.secondaryType === 'cruise';
     ctx.fillStyle = '#eef8f3';
-    ctx.fillText(player.spec.missileLabel, x + 12 * s, y + 84 * s);
-    var slotStep = Math.min(22 * s, barW / Math.max(player.spec.maxMissiles, 1));
-    var slotW = Math.max(8 * s, slotStep - 4 * s);
-    for (var i = 0; i < player.spec.maxMissiles; i++) {
-      var mx = barX + i * slotStep;
-      ctx.fillStyle = i < player.missiles
-        ? (isBombLoadout ? '#ffb800' : (isCruiseLoadout ? '#38e8ff' : '#39ff14'))
-        : 'rgba(255,255,255,0.18)';
-      ctx.fillRect(mx, y + 79 * s, slotW, 9 * s);
+    if (isSleigh) {
+      ctx.fillText('PRESENTS [LMB]', x + 12 * s, y + 84 * s);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = player.presentCooldown > 0 ? '#ffb800' : '#39ff14';
+      ctx.fillText(player.presentCooldown > 0 ? 'LOADING' : 'UNLIMITED', x + pw - 14 * s, y + 84 * s);
+      ctx.textAlign = 'left';
+    } else {
+      ctx.fillText(player.spec.missileLabel, x + 12 * s, y + 84 * s);
+      var slotStep = Math.min(22 * s, barW / Math.max(player.spec.maxMissiles, 1));
+      var slotW = Math.max(8 * s, slotStep - 4 * s);
+      for (var i = 0; i < player.spec.maxMissiles; i++) {
+        var mx = barX + i * slotStep;
+        ctx.fillStyle = i < player.missiles
+          ? (isBombLoadout ? '#ffb800' : (isCruiseLoadout ? '#38e8ff' : '#39ff14'))
+          : 'rgba(255,255,255,0.18)';
+        ctx.fillRect(mx, y + 79 * s, slotW, 9 * s);
+      }
     }
 
-    // Flares
+    // Flares / Tinsel Flares
     ctx.fillStyle = '#eef8f3';
-    ctx.fillText('FLARES [F/MMB]', x + 12 * s, y + 105 * s);
+    ctx.fillText(isSleigh ? 'TINSEL [F/MMB]' : 'FLARES [F/MMB]', x + 12 * s, y + 105 * s);
     ctx.textAlign = 'right';
     if (player.flareTimer <= 0) {
       ctx.fillStyle = '#39ff14';

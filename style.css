@@ -207,6 +207,52 @@ h2 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  transition: opacity 0.18s ease;
+}
+
+.aircraft-grid.xmas-locked {
+  opacity: 0.36;
+  pointer-events: none;
+  filter: saturate(0.4);
+}
+
+.xmas-sleigh-banner {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 76, 76, 0.72);
+  background: linear-gradient(90deg, rgba(96, 16, 22, 0.84), rgba(14, 56, 30, 0.84));
+  box-shadow: 0 0 18px rgba(255, 72, 72, 0.22);
+  text-align: center;
+}
+
+.xmas-sleigh-banner.hidden {
+  display: none;
+}
+
+.xmas-banner-title {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.8px;
+  color: #ffd147;
+  margin-bottom: 3px;
+}
+
+.xmas-banner-sub {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #f0f8f4;
+}
+
+.pill-btn.xmas-pill {
+  border-color: rgba(255, 86, 86, 0.55);
+  color: #ffb8b8;
+}
+
+.pill-btn.xmas-pill.selected {
+  border-color: #ff4c4c;
+  background: linear-gradient(90deg, rgba(168, 24, 30, 0.85), rgba(20, 102, 46, 0.85));
+  color: #ffd147;
+  box-shadow: 0 0 14px rgba(255, 76, 76, 0.32);
 }
 
 .jet-card {

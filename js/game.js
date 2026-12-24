@@ -38,6 +38,20 @@
         'FORTIFIED BASE',
         'IRON DREADNOUGHT'
       ]
+    },
+    3: {
+      id: 3,
+      name: 'SILENT NIGHT',
+      subtitle: 'CHRISTMAS SPECIAL',
+      groundMesh: 'snowGround',
+      skyColor: [0.05, 0.09, 0.20],
+      lightDir: [0.35, 0.85, 0.35],
+      waveTitles: [
+        'SUBURBAN DELIVERY',
+        'NAUGHTY LIST AIRSPACE',
+        'WINTER STRONGHOLD',
+        'ABOMINABLE FORTRESS'
+      ]
     }
   };
 
@@ -85,10 +99,12 @@
     this.ccipTrail = null;
     this.ccipOnTarget = false;
 
-    // Static archipelago islands (Level 1) & desert mesas (Level 2)
+    // Static archipelago islands (Level 1), desert mesas (Level 2) & snow peaks (Level 3)
     this.islands = this._generateIslands();
     this.mesas = this._generateMesas();
+    this.snowMountains = this._generateSnowMountains();
     this.clouds = this._generateClouds();
+    this._presentCounter = 0;
     this._applyLevel(this.selectedLevel);
 
     // Camera state
@@ -113,7 +129,8 @@
       turn: 0,
       boost: false,
       brake: false,
-      fireGun: false
+      fireGun: false,
+      fireSecondary: false
     };
     this.gamepadInput = {
       active: false,
@@ -121,7 +138,8 @@
       turn: 0,
       boost: false,
       brake: false,
-      fireGun: false
+      fireGun: false,
+      fireSecondary: false
     };
 
     this.touch = new IH.TouchControls(this);
@@ -200,6 +218,27 @@
     return list;
   };
 
+  Game.prototype._generateSnowMountains = function () {
+    var list = [];
+    var presets = [
+      { x: -1020, z: -920,  r: 250, h: 165, mesh: 'snowMountainA' },
+      { x: 1040,  z: -840,  r: 265, h: 185, mesh: 'snowMountainB' },
+      { x: -1220, z: 260,   r: 255, h: 170, mesh: 'snowMountainB' },
+      { x: 1180,  z: 520,   r: 240, h: 155, mesh: 'snowMountainA' },
+      { x: -640,  z: 1150,  r: 230, h: 145, mesh: 'snowMountainA' },
+      { x: 600,   z: 1180,  r: 250, h: 175, mesh: 'snowMountainB' },
+      { x: 0,     z: -1340, r: 290, h: 205, mesh: 'snowMountainA' }
+    ];
+    for (var i = 0; i < presets.length; i++) {
+      list.push(presets[i]);
+    }
+    return list;
+  };
+
+  Game.prototype._getActiveJetId = function () {
+    return this.selectedLevel === 3 ? 'santaSleigh' : this.selectedJet;
+  };
+
   Game.prototype._applyLevel = function (levelNum) {
     var lvl = LEVELS[levelNum] || LEVELS[1];
     this.level = lvl.id;
@@ -231,7 +270,7 @@
           for (var j = 0; j < jetCards.length; j++) jetCards[j].classList.remove('selected');
           card.classList.add('selected');
           self.selectedJet = card.getAttribute('data-jet');
-          self.player = E.createPlayer(self.selectedJet, self.selectedLoadout);
+          self.player = E.createPlayer(self._getActiveJetId(), self.selectedLoadout);
           self._updateLoadoutUI();
         });
       })(jetCards[i]);
@@ -260,6 +299,8 @@
           btn.classList.add('selected');
           self.selectedLevel = parseInt(btn.getAttribute('data-level'), 10) || 1;
           self._applyLevel(self.selectedLevel);
+          self.player = E.createPlayer(self._getActiveJetId(), self.selectedLoadout);
+          self._updateLoadoutUI();
         });
       })(levelBtns[l]);
     }
@@ -384,7 +425,9 @@
         self.setPaused(self.mode === 'PLAYING');
       }
       if (code === 'KeyE' && self.mode === 'PLAYING') {
-        self.firePlayerMissile();
+        if (!self.player.spec.primaryBomb) {
+          self.firePlayerMissile();
+        }
       }
       if (code === 'KeyF' && self.mode === 'PLAYING') {
         self.deployFlares();
@@ -417,7 +460,9 @@
       }
       if (ev.button === 2) {
         self.mouseRight = true;
-        self.firePlayerMissile();
+        if (!self.player.spec.primaryBomb) {
+          self.firePlayerMissile();
+        }
       }
       if (ev.button === 3) {
         ev.preventDefault();
@@ -662,11 +707,17 @@
   };
 
   Game.prototype._updateLoadoutUI = function () {
+    var isXmas = this.selectedLevel === 3;
+    var grid = document.getElementById('aircraft-grid');
+    var xmasBanner = document.getElementById('xmas-sleigh-banner');
+    if (grid) grid.classList.toggle('xmas-locked', isXmas);
+    if (xmasBanner) xmasBanner.classList.toggle('hidden', !isXmas);
+
     var base = E.AIRCRAFT_SPECS[this.selectedJet] || E.AIRCRAFT_SPECS.f22;
     var block = document.getElementById('loadout-block');
     var hint = document.getElementById('loadout-hint');
     if (block) {
-      block.classList.toggle('hidden', !base.multirole);
+      block.classList.toggle('hidden', isXmas || !base.multirole);
     }
     if (hint && base.multirole) {
       hint.textContent = base.id === 'f35'
@@ -714,7 +765,7 @@
     this.sound.init();
     this.sound.setMuted(!this.options.sound);
 
-    this.player = E.createPlayer(this.selectedJet, this.selectedLoadout);
+    this.player = E.createPlayer(this._getActiveJetId(), this.selectedLoadout);
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
@@ -805,7 +856,7 @@
   Game.prototype.returnToMenu = function () {
     this.mode = 'MENU';
     this.touch.setVisible(false);
-    this.player = E.createPlayer(this.selectedJet, this.selectedLoadout);
+    this.player = E.createPlayer(this._getActiveJetId(), this.selectedLoadout);
     this.enemies = [];
     this.bullets = [];
     this.missiles = [];
@@ -813,7 +864,8 @@
     this.flares = [];
     this.ccipPos = null;
     this._applyLevel(this.selectedLevel);
-    this.sound.updateEngine(false, 0, false, 0);
+    this._updateLoadoutUI();
+    this.sound.updateEngine(false, 0, false, 0, false);
     this._updateHighScoreUI();
     this._showOverlay('menu-overlay');
   };
@@ -831,6 +883,20 @@
     }
 
     var lvl = LEVELS[this.level] || LEVELS[1];
+    var eyebrowEl = document.querySelector('#gameover-overlay .eyebrow');
+    var titleEl = document.querySelector('#gameover-overlay h2');
+    var killsLblEl = document.querySelector('#debrief-kills') && document.querySelector('#debrief-kills').previousElementSibling;
+    if (eyebrowEl) {
+      eyebrowEl.textContent = this.level === 3
+        ? 'SLEIGH DOWN // REINDEER EMERGENCY LANDING'
+        : 'AIRCRAFT LOST // EJECTION CONFIRMED';
+    }
+    if (titleEl) {
+      titleEl.textContent = this.level === 3 ? 'NORTH POLE DEBRIEF' : 'AFTER-ACTION DEBRIEF';
+    }
+    if (killsLblEl) {
+      killsLblEl.textContent = this.level === 3 ? 'DELIVERIES & SPLASHES' : 'BANDITS SPLASHED';
+    }
     document.getElementById('debrief-jet').textContent = this.player.spec.name;
     document.getElementById('debrief-wave').textContent = 'LVL ' + lvl.id + ' · W' + this.wave;
     document.getElementById('debrief-kills').textContent = String(this.kills);
@@ -851,6 +917,69 @@
     function ringPos(idx, total, radius, alt) {
       var a = (idx / total) * Math.PI * 2 + waveNum * 0.7;
       return [Math.cos(a) * radius, alt, Math.sin(a) * radius];
+    }
+
+    if (this.level === 3) {
+      // LEVEL 3: SILENT NIGHT — Festive houses on land + silly holiday threats
+      if (cycle === 0) {
+        var houses = 5 + extra * 2;
+        var snowmen = 2 + extra;
+        for (var h1 = 0; h1 < houses; h1++) {
+          this.enemies.push(E.createEnemy('xmasHouse', ringPos(h1, houses, 520, 0), diff, waveNum));
+        }
+        for (var sn1 = 0; sn1 < snowmen; sn1++) {
+          this.enemies.push(E.createEnemy('grinchSnowman', ringPos(sn1, snowmen, 310, 0), diff, waveNum));
+        }
+        this.hud.showRadio('NORTH POLE AWACS: WAVE ' + waveNum + ' — DROP PRESENTS (LMB) ON HOUSES! WATCH FOR AA SNOWMEN!', 4.2);
+      } else if (cycle === 1) {
+        var h2Count = 4 + extra;
+        var nSams = 3 + extra;
+        var sn2 = 2 + extra;
+        for (var h2 = 0; h2 < h2Count; h2++) {
+          this.enemies.push(E.createEnemy('xmasHouse', ringPos(h2, h2Count, 440, 0), diff, waveNum));
+        }
+        for (var ns = 0; ns < nSams; ns++) {
+          this.enemies.push(E.createEnemy('naughtySam', ringPos(ns, nSams, 610, 0), diff, waveNum));
+        }
+        for (var s2 = 0; s2 < sn2; s2++) {
+          this.enemies.push(E.createEnemy('grinchSnowman', ringPos(s2, sn2, 270, 0), diff, waveNum));
+        }
+        this.enemies.push(E.createEnemy('grinchFighter', ringPos(0, 2, 840, 185), diff, waveNum));
+        this.enemies.push(E.createEnemy('grinchFighter', ringPos(1, 2, 840, 205), diff, waveNum));
+        this.hud.showRadio('NORTH POLE AWACS: NAUGHTY-LIST SAMS & GRINCH SLEIGHS INBOUND — USE RMB SNOWBALL CANNON!', 4.2);
+      } else if (cycle === 2) {
+        var manors = 3 + extra;
+        var h3Count = 3 + extra;
+        var s3 = 3 + extra;
+        var sn3 = 3 + extra;
+        for (var mn = 0; mn < manors; mn++) {
+          this.enemies.push(E.createEnemy('xmasMansion', ringPos(mn, manors, 370, 0), diff, waveNum));
+        }
+        for (var h3 = 0; h3 < h3Count; h3++) {
+          this.enemies.push(E.createEnemy('xmasHouse', ringPos(h3, h3Count, 680, 0), diff, waveNum));
+        }
+        for (var ns3 = 0; ns3 < s3; ns3++) {
+          this.enemies.push(E.createEnemy('naughtySam', ringPos(ns3, s3, 620, 0), diff, waveNum));
+        }
+        for (var g3 = 0; g3 < sn3; g3++) {
+          this.enemies.push(E.createEnemy('grinchSnowman', ringPos(g3, sn3, 500, 0), diff, waveNum));
+        }
+        this.hud.showRadio('NORTH POLE AWACS: WINTER STRONGHOLD — CARPET-BOMB THOSE MANORS WITH PRESENTS!', 4.2);
+      } else {
+        this.enemies.push(E.createEnemy('snowmanBoss', [0, 0, -520], diff, waveNum));
+        var bh = 3 + extra;
+        var bns = 2 + extra;
+        for (var h4 = 0; h4 < bh; h4++) {
+          this.enemies.push(E.createEnemy('xmasHouse', ringPos(h4, bh, 460, 0), diff, waveNum));
+        }
+        for (var ns4 = 0; ns4 < bns; ns4++) {
+          this.enemies.push(E.createEnemy('naughtySam', ringPos(ns4, bns, 630, 0), diff, waveNum));
+        }
+        this.enemies.push(E.createEnemy('grinchFighter', [620, 210, -480], diff, waveNum));
+        this.enemies.push(E.createEnemy('grinchFighter', [-620, 210, -480], diff, waveNum));
+        this.hud.showRadio('NORTH POLE AWACS: HO HO WHOA! ABOMINABLE SNOWMAN FORTRESS ON THE SNOWFIELD!', 4.6);
+      }
+      return;
     }
 
     if (this.level === 2) {
@@ -1005,7 +1134,12 @@
       coastLife: 1.5,
       turnRate: 2.35
     });
-    this.hud.showRadio(isSam ? 'WARNING: SURFACE-TO-AIR MISSILE LAUNCH!' : 'WARNING: BANDIT MISSILE INBOUND — DEPLOY FLARES!', 2.5);
+    this.hud.showRadio(
+      this.level === 3
+        ? (isSam ? 'WARNING: NAUGHTY-LIST CANDY SAM LAUNCH!' : 'WARNING: GRINCH MISSILE INBOUND — DEPLOY TINSEL FLARES!')
+        : (isSam ? 'WARNING: SURFACE-TO-AIR MISSILE LAUNCH!' : 'WARNING: BANDIT MISSILE INBOUND — DEPLOY FLARES!'),
+      2.5
+    );
   };
 
   Game.prototype.firePlayerMissile = function () {
@@ -1060,12 +1194,19 @@
 
   Game.prototype.dropPlayerBomb = function () {
     var p = this.player;
-    if (!p.alive || p.missiles <= 0) return;
+    var isSleigh = !!p.spec.isSleigh;
+    if (!p.alive) return;
+    if (isSleigh) {
+      if (p.presentCooldown > 0) return;
+      p.presentCooldown = p.spec.presentCooldown || 0.26;
+    } else {
+      if (p.missiles <= 0) return;
+      p.missiles--;
+    }
 
     var basis = M.basisFromEuler(p.yaw, p.pitch, p.roll);
-    p.missiles--;
-
-    var bayOff = (p.missiles % 2 === 0) ? -1.4 : 1.4;
+    this._presentCounter = (this._presentCounter || 0) + 1;
+    var bayOff = (this._presentCounter % 2 === 0) ? -1.4 : 1.4;
     var spawnPos = Vec3.add(p.pos, Vec3.scale(basis.right, bayOff));
     spawnPos = Vec3.sub(spawnPos, Vec3.scale(basis.up, 2.4));
 
@@ -1075,18 +1216,39 @@
       basis.forward[2] * p.speed * 0.92
     ];
 
+    var presentMeshes = ['presentRed', 'presentGreen', 'presentBlue'];
     this.bombs.push({
       pos: spawnPos,
       vel: vel,
       damage: p.spec.bombDamage || 150,
       radius: p.spec.bombRadius || 60,
-      life: 14.0
+      life: 14.0,
+      isPresent: isSleigh,
+      mesh: isSleigh ? presentMeshes[this._presentCounter % presentMeshes.length] : 'bomb',
+      rotY: Math.random() * Math.PI * 2,
+      rotP: Math.random() * Math.PI * 2,
+      spinY: (Math.random() - 0.5) * 5.0,
+      spinP: (Math.random() - 0.5) * 5.0
     });
 
-    this.sound.playBombDrop();
-    if (this.gamepad) this.gamepad.rumble(110, 0.25, 0.45);
-    this.camShake = Math.max(this.camShake, 0.65);
-    this.hud.showRadio(p.spec.callsign + ': BOMBS AWAY! ' + p.spec.missileLabel + ' RELEASED!', 1.5);
+    if (isSleigh) {
+      this.sound.playPresentDrop();
+      if (this.gamepad) this.gamepad.rumble(90, 0.2, 0.35);
+      this.camShake = Math.max(this.camShake, 0.45);
+      if (this._presentCounter % 3 === 1) {
+        var calls = [
+          'CLAUS 1-1: HO HO HO — PRESENT AWAY!',
+          'CLAUS 1-1: SPECIAL DELIVERY INBOUND!',
+          'CLAUS 1-1: MERRY CHRISTMAS FROM 2,000 FEET!'
+        ];
+        this.hud.showRadio(calls[this._presentCounter % calls.length], 1.6);
+      }
+    } else {
+      this.sound.playBombDrop();
+      if (this.gamepad) this.gamepad.rumble(110, 0.25, 0.45);
+      this.camShake = Math.max(this.camShake, 0.65);
+      this.hud.showRadio(p.spec.callsign + ': BOMBS AWAY! ' + p.spec.missileLabel + ' RELEASED!', 1.5);
+    }
   };
 
   Game.prototype._computeCCIP = function () {
@@ -1151,7 +1313,34 @@
       }
     }
 
-    // Large fireball + expanding ground shockwave ring
+    // Large fireball + expanding ground shockwave ring (or festive confetti blast for presents!)
+    if (bomb.isPresent) {
+      this.spawnExplosion(bomb.pos, 2.1);
+      this.sound.playFestiveExplosion(2.2);
+      var confettiCols = [
+        [1.0, 0.16, 0.18], // Festive Red
+        [0.16, 0.90, 0.34], // Holly Green
+        [1.0, 0.86, 0.22], // Gold Ribbon
+        [0.32, 0.88, 1.0], // Ice Blue
+        [1.0, 0.98, 1.0]   // Snow White
+      ];
+      for (var cf = 0; cf < 22; cf++) {
+        var cAng = (cf / 22) * Math.PI * 2 + Math.random() * 0.3;
+        var cSpd = 32 + Math.random() * 58;
+        this.spawnParticle(
+          [bomb.pos[0], bomb.pos[1] + 2.5, bomb.pos[2]],
+          [Math.cos(cAng) * cSpd, 18 + Math.random() * 42, Math.sin(cAng) * cSpd],
+          confettiCols[cf % confettiCols.length],
+          3.2 + Math.random() * 2.2,
+          0.75 + Math.random() * 0.45
+        );
+      }
+      if (hitCount >= 2) {
+        this.hud.showRadio('CLAUS 1-1: HO HO HO! ' + hitCount + ' HOUSES DELIVERED AT ONCE!', 2.2);
+      }
+      return;
+    }
+
     this.spawnExplosion(bomb.pos, 2.3);
     for (var r = 0; r < 14; r++) {
       var ang = (r / 14) * Math.PI * 2;
@@ -1297,7 +1486,12 @@
       }
     }
     this.sound.playFlare();
-    this.hud.showRadio(spoofed > 0 ? 'FLARES DEPLOYED — MISSILE LOCK BROKEN!' : 'CHAFF & FLARES DEPLOYED!', 2.0);
+    this.hud.showRadio(
+      this.level === 3
+        ? (spoofed > 0 ? 'TINSEL FLARES DEPLOYED — NAUGHTY LOCK BROKEN!' : 'TINSEL & COOKIE FLARES DEPLOYED!')
+        : (spoofed > 0 ? 'FLARES DEPLOYED — MISSILE LOCK BROKEN!' : 'CHAFF & FLARES DEPLOYED!'),
+      2.0
+    );
   };
 
   Game.prototype._readInput = function () {
@@ -1342,7 +1536,8 @@
       turn: turn,
       boost: !!(k['ShiftLeft'] || k['ShiftRight'] || this.mouseBoost || (ti && ti.boost) || (gi && gi.boost)),
       brake: !!(k['KeyC'] || k['ControlLeft'] || k['ControlRight'] || this.mouseBrake || (ti && ti.brake) || (gi && gi.brake)),
-      fireGun: !!(k['Space'] || this.mouseLeft || (ti && ti.fireGun) || (gi && gi.fireGun))
+      fireGun: !!(k['Space'] || this.mouseLeft || (ti && ti.fireGun) || (gi && gi.fireGun)),
+      fireSecondaryGun: !!(k['KeyE'] || this.mouseRight || (ti && ti.fireSecondary) || (gi && gi.fireSecondary))
     };
   };
 
@@ -1362,11 +1557,11 @@
     }
   };
 
-  // Solid terrain height at (x, z) matching active level's islands or mesas
+  // Solid terrain height at (x, z) matching active level's islands, mesas, or snow peaks
   Game.prototype._getTerrainInfo = function (x, z) {
     var bestH = 0;
     var hitIsland = null;
-    var list = this.level === 2 ? this.mesas : this.islands;
+    var list = this.level === 2 ? this.mesas : (this.level === 3 ? this.snowMountains : this.islands);
     for (var i = 0; i < list.length; i++) {
       var isl = list[i];
       var dx = x - isl.x;
@@ -1419,6 +1614,17 @@
       this.player.yaw = M.wrapAngle(-this.menuOrbit);
       this.player.pitch = 0.04 * Math.sin(this.menuOrbit * 2);
       this.player.roll = -0.26;
+      if (this.level === 3) {
+        this._spawnSnowfall(dt);
+        for (var mp = this.particles.length - 1; mp >= 0; mp--) {
+          var mpart = this.particles[mp];
+          mpart.life -= dt;
+          mpart.pos[0] += mpart.vel[0] * dt;
+          mpart.pos[1] += mpart.vel[1] * dt;
+          mpart.pos[2] += mpart.vel[2] * dt;
+          if (mpart.life <= 0) this.particles.splice(mp, 1);
+        }
+      }
       return;
     }
 
@@ -1450,11 +1656,20 @@
       }
     }
     var throttleNorm = (p.speed - p.spec.brakeSpeed) / Math.max(1, p.spec.boostSpeed - p.spec.brakeSpeed);
-    this.sound.updateEngine(p.alive, M.clamp(throttleNorm, 0, 1), p.boosting, dt);
+    this.sound.updateEngine(p.alive, M.clamp(throttleNorm, 0, 1), p.boosting, dt, !!p.spec.isSleigh);
 
-    // 2. Autocannon firing (manual trigger OR smart Auto-Fire when on target)
+    if (this.level === 3) {
+      this._spawnSnowfall(dt);
+    }
+
+    // 2. Primary / Secondary Weapons
+    // On Santa's Sleigh (primaryBomb), Left Click / Space drops Present Bombs & Right Click / E fires Snowball Cannon!
+    if (p.spec.primaryBomb && input.fireGun && p.alive && p.presentCooldown <= 0) {
+      this.dropPlayerBomb();
+    }
+
     var autoFireActive = this._shouldAutoFireGun(p);
-    var wantsGun = input.fireGun || autoFireActive;
+    var wantsGun = (p.spec.primaryBomb ? input.fireSecondaryGun : input.fireGun) || autoFireActive;
     var isHeavyGun = !!(p.spec.isBomber || p.spec.heavyCannon);
     if (wantsGun && p.alive && !p.gunOverheated && p.gunCooldown <= 0) {
       p.gunCooldown = p.spec.cannonCooldown || 0.085;
@@ -1471,7 +1686,11 @@
       var gunPos = Vec3.add(p.pos, Vec3.scale(basis.forward, isHeavyGun ? 6.2 : 4.5));
       var bulletSpd = p.speed + (p.spec.cannonSpeedAdd || 460);
       this.spawnBullet(gunPos, fireDir, bulletSpd, p.spec.cannonDmg, true);
-      this.sound.playCannon(isHeavyGun);
+      if (p.spec.isSleigh) {
+        this.sound.playSnowballCannon();
+      } else {
+        this.sound.playCannon(isHeavyGun);
+      }
       this.camShake = Math.max(this.camShake, isHeavyGun ? 0.28 : 0.22);
     }
 
@@ -1622,7 +1841,7 @@
       }
     }
 
-    // 6b. Update Free-Fall Ballistic Gravity Bombs (B-1B Lancer / B-21 Raider)
+    // 6b. Update Free-Fall Ballistic Gravity Bombs & Present Boxes
     for (var bm = this.bombs.length - 1; bm >= 0; bm--) {
       var bomb = this.bombs[bm];
       bomb.life -= dt;
@@ -1632,7 +1851,13 @@
       bomb.pos[1] += bomb.vel[1] * dt;
       bomb.pos[2] += bomb.vel[2] * dt;
 
-      if (Math.random() < 0.45) {
+      if (bomb.isPresent) {
+        bomb.rotY += (bomb.spinY || 2.0) * dt;
+        bomb.rotP += (bomb.spinP || 2.0) * dt;
+        if (Math.random() < 0.55) {
+          this.spawnParticle(bomb.pos, [0, 4, 0], Math.random() < 0.5 ? [1.0, 0.88, 0.28] : [1.0, 0.96, 1.0], 0.85, 0.3);
+        }
+      } else if (Math.random() < 0.45) {
         this.spawnParticle(bomb.pos, [0, 3, 0], [0.85, 0.85, 0.88], 0.9, 0.28);
       }
 
@@ -1696,7 +1921,12 @@
           this.waveClearTimer = 3.2;
           var heal = Math.round(p.maxHull * 0.3);
           p.hull = Math.min(p.maxHull, p.hull + heal);
-          this.hud.showRadio('AWACS: WAVE ' + this.wave + ' CLEARED! +30% HULL REPAIRED — NEXT WAVE INCOMING', 3.0);
+          this.hud.showRadio(
+            this.level === 3
+              ? ('NORTH POLE AWACS: WAVE ' + this.wave + ' DELIVERED! +30% SLEIGH REPAIRED — NEXT NEIGHBORHOOD!')
+              : ('AWACS: WAVE ' + this.wave + ' CLEARED! +30% HULL REPAIRED — NEXT WAVE INCOMING'),
+            3.0
+          );
         }
       } else {
         this.waveClearTimer -= dt;
@@ -1760,6 +1990,24 @@
     }
   };
 
+  Game.prototype._spawnSnowfall = function (dt) {
+    var count = Math.min(4, Math.ceil(dt * 95));
+    var p = this.player;
+    for (var i = 0; i < count; i++) {
+      if (this.particles.length > 240) break;
+      var sx = p.pos[0] + (Math.random() - 0.5) * 220;
+      var sy = p.pos[1] + 20 + Math.random() * 85;
+      var sz = p.pos[2] + (Math.random() - 0.5) * 220;
+      this.spawnParticle(
+        [sx, sy, sz],
+        [(Math.random() - 0.5) * 8, -22 - Math.random() * 14, (Math.random() - 0.5) * 8],
+        [0.92, 0.96, 1.0],
+        0.55 + Math.random() * 0.45,
+        2.2 + Math.random() * 1.4
+      );
+    }
+  };
+
   Game.prototype._damageEnemy = function (enemy, dmg) {
     enemy.hp -= dmg;
     this.hud.triggerHitMarker();
@@ -1769,13 +2017,20 @@
       enemy.alive = false;
       this.score += enemy.score;
       this.kills++;
-      var expScale = enemy.isBoss ? 3.2 : (enemy.type === 'fighter' ? 1.1 : 1.9);
+      var expScale = enemy.isBoss ? 3.2 : (enemy.type === 'fighter' || enemy.type === 'grinchFighter' ? 1.1 : 1.9);
       this.spawnExplosion(enemy.pos, expScale);
-      var msg = enemy.type === 'landBoss'
-        ? 'AWACS: IRON DREADNOUGHT DESTROYED! OUTSTANDING STRIKE!'
-        : (enemy.type === 'boss'
-          ? 'AWACS: COMMAND FORTRESS DESTROYED! OUTSTANDING FLYING!'
-          : (this.player.spec.callsign + ': ' + (enemy.isGround ? 'TARGET DESTROYED — ' : 'SPLASH ONE ') + enemy.label + '!'));
+      var msg;
+      if (enemy.type === 'snowmanBoss') {
+        msg = 'NORTH POLE AWACS: ABOMINABLE FORTRESS MELTED! CHRISTMAS IS SAVED!';
+      } else if (enemy.isHouse) {
+        msg = 'CLAUS 1-1: HO HO HO — ' + enemy.label + ' DELIVERED! (BOOM!)';
+      } else if (enemy.type === 'landBoss') {
+        msg = 'AWACS: IRON DREADNOUGHT DESTROYED! OUTSTANDING STRIKE!';
+      } else if (enemy.type === 'boss') {
+        msg = 'AWACS: COMMAND FORTRESS DESTROYED! OUTSTANDING FLYING!';
+      } else {
+        msg = this.player.spec.callsign + ': ' + (enemy.isGround ? 'TARGET DESTROYED — ' : 'SPLASH ONE ') + enemy.label + '!';
+      }
       this.hud.showRadio(msg, 2.2);
     }
   };
@@ -1866,8 +2121,8 @@
     var snapZ = Math.round(p.pos[2] / 280) * 280;
     r.drawMesh(lvl.groundMesh, Mat4.translationScale([snapX, 0, snapZ], 1));
 
-    // 2. Low-Poly Islands (Level 1) or Desert Mesas (Level 2)
-    var terrainList = this.level === 2 ? this.mesas : this.islands;
+    // 2. Low-Poly Islands (Level 1), Desert Mesas (Level 2), or Snow Peaks (Level 3)
+    var terrainList = this.level === 2 ? this.mesas : (this.level === 3 ? this.snowMountains : this.islands);
     for (var isl = 0; isl < terrainList.length; isl++) {
       var is = terrainList[isl];
       r.drawMesh(is.mesh, Mat4.translationScale([is.x, -1, is.z], [is.r, is.h, is.r]));
@@ -1897,7 +2152,9 @@
       var bul = this.bullets[b];
       var bYaw = Math.atan2(bul.dir[0], -bul.dir[2]);
       var bPitch = Math.asin(M.clamp(bul.dir[1], -1, 1));
-      var tint = bul.fromPlayer ? (isHeavyTracer ? [0.45, 0.96, 1.0] : [1.0, 0.94, 0.45]) : [1.0, 0.25, 0.2];
+      var tint = bul.fromPlayer
+        ? (p.spec.isSleigh ? [0.92, 0.98, 1.0] : (isHeavyTracer ? [0.45, 0.96, 1.0] : [1.0, 0.94, 0.45]))
+        : [1.0, 0.25, 0.2];
       var bScale = bul.fromPlayer ? (isHeavyTracer ? 1.4 : 1.0) : 1.35;
       r.drawMesh('tracer', Mat4.fromPose(bul.pos, bYaw, bPitch, 0, bScale), tint, true);
     }
@@ -1910,13 +2167,17 @@
       r.drawMesh(ms.isCruise ? 'cruiseMissile' : 'missile', Mat4.fromPose(ms.pos, mYaw, mPitch, 0, ms.isCruise ? 1.55 : 1.4));
     }
 
-    // 7b. Guided Bombs (B-1B / B-21)
+    // 7b. Guided Bombs (B-1B / B-21) & Tumbling Present Boxes (Santa's Sleigh)
     for (var bm = 0; bm < this.bombs.length; bm++) {
       var bomb = this.bombs[bm];
-      var bDir = Vec3.normalize(bomb.vel);
-      var bmYaw = Math.atan2(bDir[0], -bDir[2]);
-      var bmPitch = Math.asin(M.clamp(bDir[1], -1, 1));
-      r.drawMesh('bomb', Mat4.fromPose(bomb.pos, bmYaw, bmPitch, 0, 1.65));
+      if (bomb.isPresent) {
+        r.drawMesh(bomb.mesh || 'presentRed', Mat4.fromPose(bomb.pos, bomb.rotY || 0, bomb.rotP || 0, 0, 1.65));
+      } else {
+        var bDir = Vec3.normalize(bomb.vel);
+        var bmYaw = Math.atan2(bDir[0], -bDir[2]);
+        var bmPitch = Math.asin(M.clamp(bDir[1], -1, 1));
+        r.drawMesh('bomb', Mat4.fromPose(bomb.pos, bmYaw, bmPitch, 0, 1.65));
+      }
     }
 
     // 8. Decoy Flares

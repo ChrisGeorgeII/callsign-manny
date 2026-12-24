@@ -22,6 +22,7 @@
 
     this.mslMain = this.btnMissile ? this.btnMissile.querySelector('.t-main') : null;
     this.mslSub = document.getElementById('touch-msl-sub');
+    this.fireMain = this.btnFire ? this.btnFire.querySelector('.t-main') : null;
     this.fireSub = this.btnFire ? this.btnFire.querySelector('.t-sub') : null;
     this.flareSub = document.getElementById('touch-flare-sub');
 
@@ -35,6 +36,7 @@
 
     this.holdState = {
       fireGun: new Set(),
+      fireSecondary: new Set(),
       boost: new Set(),
       brake: new Set()
     };
@@ -117,7 +119,40 @@
     bindHold(this.btnAb, 'boost');
     bindHold(this.btnBrk, 'brake');
 
-    // --- Tap Action Buttons (Missile, Flares, Pause) ---
+    // Secondary button acts as tap-to-fire Missile/Bomb on jets, or hold-to-fire Snowball Cannon on Santa's Sleigh
+    if (this.btnMissile) {
+      this.btnMissile.addEventListener('pointerdown', function (ev) {
+        if (!self.visible) return;
+        ev.preventDefault();
+        self.game.sound.init();
+        self.btnMissile.classList.add('pressed');
+        if (self.game.mode === 'PLAYING') {
+          if (self.game.player && self.game.player.spec.primaryBomb) {
+            self.holdState.fireSecondary.add(ev.pointerId);
+            if (self.btnMissile.setPointerCapture) {
+              try { self.btnMissile.setPointerCapture(ev.pointerId); } catch (e) {}
+            }
+            self._syncInput();
+          } else {
+            self.game.firePlayerMissile();
+          }
+        }
+      });
+      var clearMsl = function (ev) {
+        if (self.holdState.fireSecondary.has(ev.pointerId)) {
+          self.holdState.fireSecondary.delete(ev.pointerId);
+          self._syncInput();
+        }
+        if (self.holdState.fireSecondary.size === 0) {
+          self.btnMissile.classList.remove('pressed');
+        }
+      };
+      this.btnMissile.addEventListener('pointerup', clearMsl);
+      this.btnMissile.addEventListener('pointercancel', clearMsl);
+      this.btnMissile.addEventListener('lostpointercapture', clearMsl);
+    }
+
+    // --- Tap Action Buttons (Flares, Pause, Camera) ---
     function bindTap(el, action) {
       if (!el) return;
       el.addEventListener('pointerdown', function (ev) {
@@ -133,9 +168,6 @@
       el.addEventListener('pointerleave', clear);
     }
 
-    bindTap(this.btnMissile, function () {
-      if (self.game.mode === 'PLAYING') self.game.firePlayerMissile();
-    });
     bindTap(this.btnFlare, function () {
       if (self.game.mode === 'PLAYING') self.game.deployFlares();
     });
@@ -211,6 +243,7 @@
     this.game.setTouchInput({
       active: this.visible,
       fireGun: this.holdState.fireGun.size > 0,
+      fireSecondary: this.holdState.fireSecondary.size > 0,
       boost: this.holdState.boost.size > 0,
       brake: this.holdState.brake.size > 0
     });
@@ -219,9 +252,11 @@
   TouchControls.prototype.resetAll = function () {
     this._resetStick();
     this.holdState.fireGun.clear();
+    this.holdState.fireSecondary.clear();
     this.holdState.boost.clear();
     this.holdState.brake.clear();
     if (this.btnFire) this.btnFire.classList.remove('pressed');
+    if (this.btnMissile) this.btnMissile.classList.remove('pressed');
     if (this.btnAb) this.btnAb.classList.remove('pressed');
     if (this.btnBrk) this.btnBrk.classList.remove('pressed');
     this.game.setTouchInput({
@@ -230,7 +265,8 @@
       turn: 0,
       boost: false,
       brake: false,
-      fireGun: false
+      fireGun: false,
+      fireSecondary: false
     });
   };
 
@@ -256,23 +292,31 @@
   TouchControls.prototype.updateUI = function (player) {
     if (!this.visible || !player) return;
 
+    var isSleigh = !!player.spec.primaryBomb;
     var isBomber = player.spec.secondaryType === 'bomb';
     var isCruise = player.spec.secondaryType === 'cruise';
     var isReadyGlow = isBomber
       ? !!this.game.ccipOnTarget
       : !!(player.lockTarget && player.lockProgress >= 1.0);
     if (this.btnMissile) {
-      this.btnMissile.classList.toggle('locked', isReadyGlow && player.missiles > 0);
-      this.btnMissile.classList.toggle('empty', player.missiles <= 0);
+      this.btnMissile.classList.toggle('locked', !isSleigh && isReadyGlow && player.missiles > 0);
+      this.btnMissile.classList.toggle('empty', !isSleigh && player.missiles <= 0);
     }
     if (this.mslMain) {
-      this.mslMain.textContent = isBomber ? 'BMB' : (isCruise ? (player.spec.missileLabel === 'AGM-65' ? 'MAV' : 'CRS') : 'MSL');
+      this.mslMain.textContent = isSleigh ? 'SNOW' : (isBomber ? 'BMB' : (isCruise ? (player.spec.missileLabel === 'AGM-65' ? 'MAV' : 'CRS') : 'MSL'));
     }
     if (this.mslSub) {
-      this.mslSub.textContent = isReadyGlow && player.missiles > 0 ? (isBomber ? 'DROP' : 'LOCK') : (player.missiles + 'x');
+      this.mslSub.textContent = isSleigh
+        ? (player.gunOverheated ? 'HOT' : 'CANNON')
+        : (isReadyGlow && player.missiles > 0 ? (isBomber ? 'DROP' : 'LOCK') : (player.missiles + 'x'));
+    }
+    if (this.fireMain) {
+      this.fireMain.textContent = isSleigh ? 'GIFT' : 'FIRE';
     }
     if (this.fireSub) {
-      this.fireSub.textContent = player.spec.cannonLabel || 'VULCAN';
+      this.fireSub.textContent = isSleigh
+        ? (isReadyGlow ? 'DROP!' : 'PRESENTS')
+        : (player.spec.cannonLabel || 'VULCAN');
     }
 
     if (this.btnFlare) {

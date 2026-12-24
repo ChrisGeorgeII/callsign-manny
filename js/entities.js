@@ -266,6 +266,38 @@
       cannonSpread: 0.008,
       cannonSpeedAdd: 520,
       stealthLockMult: 0.48
+    },
+    santaSleigh: {
+      id: 'santaSleigh',
+      name: "SANTA'S SLEIGH",
+      callsign: 'CLAUS 1-1',
+      isSleigh: true,
+      isBomber: true,
+      primaryBomb: true,
+      heavyCannon: true,
+      secondaryType: 'bomb',
+      missileLabel: 'PRESENTS',
+      cannonLabel: 'SNOWBALL',
+      cruiseSpeed: 112,
+      boostSpeed: 196,
+      brakeSpeed: 54,
+      pitchRate: 1.9,
+      turnRate: 2.35,
+      rollSpeed: 4.4,
+      maxRoll: 1.0,
+      maxHull: 175,
+      maxMissiles: 99,
+      missileReload: 0.25,
+      presentCooldown: 0.26,
+      bombDamage: 165,
+      bombRadius: 68,
+      flareCooldown: 4.0,
+      cannonDmg: 24,
+      cannonCooldown: 0.075,
+      cannonHeatPerShot: 3.2,
+      cannonSpread: 0.01,
+      cannonSpeedAdd: 500,
+      stealthLockMult: 0.8
     }
   };
 
@@ -426,6 +458,7 @@
       gunHeat: 0,
       gunOverheated: false,
       gunCooldown: 0,
+      presentCooldown: 0,
       autoFiring: false,
       missiles: spec.maxMissiles,
       missileReloadTimer: 0,
@@ -500,7 +533,11 @@
 
     // Gun heat & cooldown
     if (player.gunCooldown > 0) player.gunCooldown -= dt;
-    if ((!input.fireGun && !player.autoFiring) || player.gunOverheated) {
+    if (player.presentCooldown > 0) player.presentCooldown -= dt;
+    var coolingGun = spec.primaryBomb
+      ? ((!input.fireSecondaryGun && !player.autoFiring) || player.gunOverheated)
+      : ((!input.fireGun && !player.autoFiring) || player.gunOverheated);
+    if (coolingGun) {
       player.gunHeat = Math.max(0, player.gunHeat - 34 * dt);
       if (player.gunOverheated && player.gunHeat < 25) {
         player.gunOverheated = false;
@@ -521,17 +558,26 @@
     if (player.flareTimer > 0) player.flareTimer = Math.max(0, player.flareTimer - dt);
     if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
 
-    // Afterburner trail particles
-    if (Math.random() < (player.boosting ? 0.9 : 0.35)) {
-      var tail = Vec3.sub(player.pos, Vec3.scale(basis.forward, 4.8));
-      var sideOff = (Math.random() < 0.5 ? -0.55 : 0.55);
+    // Afterburner / magical sleigh-dust trail particles
+    if (Math.random() < (player.boosting ? 0.9 : (spec.isSleigh ? 0.55 : 0.35))) {
+      var tail = Vec3.sub(player.pos, Vec3.scale(basis.forward, spec.isSleigh ? 3.8 : 4.8));
+      var sideOff = (Math.random() < 0.5 ? -1.1 : 1.1) * (spec.isSleigh ? 1.2 : 0.5);
       tail = Vec3.add(tail, Vec3.scale(basis.right, sideOff));
+      var trailCol;
+      if (spec.isSleigh) {
+        var rPick = Math.random();
+        trailCol = player.boosting
+          ? (rPick < 0.5 ? [1.0, 0.88, 0.25] : [1.0, 0.22, 0.22])
+          : (rPick < 0.6 ? [1.0, 0.92, 0.45] : [0.55, 0.95, 1.0]);
+      } else {
+        trailCol = player.boosting ? [1.0, 0.65, 0.18] : [0.45, 0.78, 1.0];
+      }
       world.spawnParticle(
         tail,
         Vec3.scale(basis.forward, -18),
-        player.boosting ? [1.0, 0.65, 0.18] : [0.45, 0.78, 1.0],
-        player.boosting ? 1.45 : 0.75,
-        player.boosting ? 0.22 : 0.14
+        trailCol,
+        player.boosting ? 1.45 : (spec.isSleigh ? 0.95 : 0.75),
+        player.boosting ? 0.28 : (spec.isSleigh ? 0.32 : 0.14)
       );
     }
   }
@@ -705,6 +751,134 @@
         alive: true
       };
     }
+    if (type === 'xmasHouse') {
+      return {
+        type: 'xmasHouse',
+        mesh: 'xmasHouse',
+        label: 'FESTIVE HOUSE',
+        isGround: true,
+        isHouse: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 0,
+        hp: Math.round(75 * hpScale),
+        maxHp: Math.round(75 * hpScale),
+        radius: 17,
+        score: 350,
+        fireTimer: 999,
+        missileTimer: 999,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'xmasMansion') {
+      return {
+        type: 'xmasMansion',
+        mesh: 'xmasMansion',
+        label: 'WINTER MANOR',
+        isGround: true,
+        isHouse: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 0,
+        hp: Math.round(165 * hpScale),
+        maxHp: Math.round(165 * hpScale),
+        radius: 23,
+        score: 750,
+        fireTimer: 999,
+        missileTimer: 999,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'grinchSnowman') {
+      return {
+        type: 'grinchSnowman',
+        mesh: 'grinchSnowman',
+        label: 'AA SNOWMAN',
+        isGround: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 0,
+        hp: Math.round(92 * hpScale),
+        maxHp: Math.round(92 * hpScale),
+        radius: 15,
+        score: 400,
+        fireTimer: 1.0 + Math.random() * 1.0,
+        missileTimer: 999,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'naughtySam') {
+      return {
+        type: 'naughtySam',
+        mesh: 'naughtySam',
+        label: 'NAUGHTY SAM',
+        isGround: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 3,
+        hp: Math.round(108 * hpScale),
+        maxHp: Math.round(108 * hpScale),
+        radius: 15,
+        score: 480,
+        fireTimer: 999,
+        missileTimer: 5.2 + Math.random() * 3.8,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'grinchFighter') {
+      return {
+        type: 'grinchFighter',
+        mesh: 'grinchFighter',
+        label: 'GRINCH SLEIGH',
+        pos: pos.slice(),
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 92 + Math.min(waveNum * 4, 24),
+        hp: Math.round(44 * hpScale),
+        maxHp: Math.round(44 * hpScale),
+        radius: 10,
+        score: 300,
+        fireTimer: 1.5 + Math.random() * 1.4,
+        missileTimer: 6.5 + Math.random() * 4.5,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
+    if (type === 'snowmanBoss') {
+      return {
+        type: 'snowmanBoss',
+        mesh: 'snowmanBoss',
+        label: 'ABOMINABLE FORTRESS',
+        isGround: true,
+        isBoss: true,
+        pos: [pos[0], 0, pos[2]],
+        yaw: Math.random() * Math.PI * 2,
+        pitch: 0,
+        roll: 0,
+        speed: 10,
+        hp: Math.round(720 * hpScale),
+        maxHp: Math.round(720 * hpScale),
+        radius: 36,
+        score: 3500,
+        fireTimer: 0.95,
+        missileTimer: 5.0,
+        evadeTimer: 0,
+        alive: true
+      };
+    }
     // Airborne Command Fortress Boss
     return {
       type: 'boss',
@@ -735,7 +909,7 @@
     var horizDist = Math.max(Math.hypot(toPlayer[0], toPlayer[2]), 1);
     var desiredPitch = Math.atan2(toPlayer[1], horizDist);
 
-    if (e.type === 'fighter') {
+    if (e.type === 'fighter' || e.type === 'grinchFighter') {
       if (dist < 130 && e.evadeTimer <= 0) {
         e.evadeTimer = 2.4;
       }
@@ -818,7 +992,7 @@
         var tankTurret = [e.pos[0], 5.5, e.pos[2]];
         world.spawnBullet(tankTurret, Vec3.normalize(Vec3.sub(player.pos, tankTurret)), 280, 8 * diff.dmgMult, false);
       }
-    } else if (e.type === 'samSite') {
+    } else if (e.type === 'samSite' || e.type === 'naughtySam') {
       e.yaw = M.wrapAngle(e.yaw + 0.04 * dt);
       var sb = M.basisFromEuler(e.yaw, 0, 0);
       e.pos[0] += sb.forward[0] * e.speed * dt;
@@ -830,16 +1004,19 @@
         e.missileTimer = 8.2 + Math.random() * 3.8;
         world.spawnEnemyMissile([e.pos[0], 9, e.pos[2]], [0, 0.85, 0], 23 * diff.dmgMult, true);
       }
-    } else if (e.type === 'aaTurret') {
+    } else if (e.type === 'aaTurret' || e.type === 'grinchSnowman') {
       e.yaw = M.lerp(e.yaw, desiredYaw, Math.min(1, dt * 1.5));
       e.pos[1] = 0;
 
       e.fireTimer -= dt * diff.fireRateMult;
       if (e.fireTimer <= 0 && dist < 840) {
         e.fireTimer = 0.88 + Math.random() * 0.35;
-        var aaPos = [e.pos[0], 7.5, e.pos[2]];
+        var aaPos = [e.pos[0], e.type === 'grinchSnowman' ? 10 : 7.5, e.pos[2]];
         world.spawnBullet(aaPos, Vec3.normalize(Vec3.sub(player.pos, aaPos)), 310, 8 * diff.dmgMult, false);
       }
+    } else if (e.type === 'xmasHouse' || e.type === 'xmasMansion') {
+      // Festive houses sit peacefully on the snowfield waiting for Santa's present bombs
+      e.pos[1] = 0;
     } else if (e.type === 'bunker') {
       e.pos[1] = 0;
       e.fireTimer -= dt * diff.fireRateMult;
@@ -848,7 +1025,7 @@
         var bnkPos = [e.pos[0], 11, e.pos[2]];
         world.spawnBullet(bnkPos, Vec3.normalize(Vec3.sub(player.pos, bnkPos)), 290, 9 * diff.dmgMult, false);
       }
-    } else if (e.type === 'landBoss') {
+    } else if (e.type === 'landBoss' || e.type === 'snowmanBoss') {
       // Mobile Land Dreadnought patrols the valley floor
       e.yaw = M.wrapAngle(e.yaw + 0.06 * dt);
       var lb = M.basisFromEuler(e.yaw, 0, 0);
