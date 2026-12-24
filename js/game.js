@@ -335,10 +335,21 @@
   Game.prototype._bindInput = function () {
     var self = this;
 
-    window.addEventListener('resize', function () {
+    var handleViewportResize = function () {
       self.renderer.resize();
       self.hud.resize();
+    };
+
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', function () {
+      window.scrollTo(0, 0);
+      handleViewportResize();
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleViewportResize);
+    }
+
+    this._bindTouchZoomGuards();
 
     window.addEventListener('keydown', function (ev) {
       var code = ev.code;
@@ -418,6 +429,75 @@
     this.glCanvas.addEventListener('contextmenu', function (ev) {
       ev.preventDefault();
     });
+  };
+
+  Game.prototype._bindTouchZoomGuards = function () {
+    var lastTouchEnd = 0;
+    var lastOverlayTapEl = null;
+
+    var preventIfCancelable = function (ev) {
+      if (ev.cancelable) ev.preventDefault();
+    };
+
+    var getTargetElement = function (target) {
+      if (!target) return null;
+      return target.nodeType === 1 ? target : target.parentElement;
+    };
+
+    var isInsideActiveOverlay = function (target) {
+      var el = getTargetElement(target);
+      return !!(el && el.closest && el.closest('.overlay.active'));
+    };
+
+    // Block Safari/WebKit pinch-zoom gestures and double-click zoom everywhere
+    document.addEventListener('gesturestart', preventIfCancelable, { passive: false });
+    document.addEventListener('gesturechange', preventIfCancelable, { passive: false });
+    document.addEventListener('gestureend', preventIfCancelable, { passive: false });
+    document.addEventListener('dblclick', preventIfCancelable, { passive: false });
+
+    // During active gameplay (outside overlays), cancel all default touch gestures
+    // so rapid taps or multi-thumb controls never trigger browser zoom or scroll.
+    // Inside active menus, still block multi-touch pinch while preserving vertical scroll & taps.
+    document.addEventListener('touchstart', function (ev) {
+      if (!isInsideActiveOverlay(ev.target)) {
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (ev.touches && ev.touches.length > 1 && ev.cancelable) {
+        ev.preventDefault();
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchmove', function (ev) {
+      if (!isInsideActiveOverlay(ev.target)) {
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (ev.touches && ev.touches.length > 1 && ev.cancelable) {
+        ev.preventDefault();
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', function (ev) {
+      var now = Date.now();
+      if (!isInsideActiveOverlay(ev.target)) {
+        if (ev.cancelable) ev.preventDefault();
+        lastTouchEnd = now;
+        lastOverlayTapEl = null;
+        return;
+      }
+
+      var targetEl = getTargetElement(ev.target);
+      var interactive = (targetEl && targetEl.closest)
+        ? targetEl.closest('button, input, label')
+        : null;
+      var isSameButton = !!(interactive && interactive.tagName === 'BUTTON' && interactive === lastOverlayTapEl);
+      if (now - lastTouchEnd <= 350 && (!interactive || isSameButton)) {
+        if (ev.cancelable) ev.preventDefault();
+      }
+      lastTouchEnd = now;
+      lastOverlayTapEl = interactive;
+    }, { passive: false });
   };
 
   Game.prototype._showOverlay = function (id) {
