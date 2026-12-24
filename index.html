@@ -4,11 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CALLSIGN: MANNY">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#070d14">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>CALLSIGN: MANNY — 3D Tactical Jet Combat</title>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div id="game-container">
@@ -19,6 +21,7 @@
     <div id="touch-controls" class="touch-controls" aria-label="Touch Flight Controls">
       <button type="button" id="touch-btn-cam" class="touch-cam-btn" aria-label="Toggle Camera">CAM</button>
       <button type="button" id="touch-btn-pause" class="touch-pause-btn" aria-label="Pause">II</button>
+      <button type="button" id="touch-btn-fs" class="touch-fs-btn" aria-label="Toggle Fullscreen">FS</button>
 
       <div id="touch-stick-zone" class="touch-stick-zone">
         <div id="touch-stick-base" class="touch-stick-base">
@@ -66,9 +69,12 @@
             <div class="eyebrow">TACTICAL AIR COMBAT SIMULATOR // SECTOR 07</div>
             <h1>CALLSIGN: MANNY</h1>
           </div>
-          <div class="highscore-badge">
-            <span class="label">BEST SORTIE</span>
-            <span id="menu-highscore" class="value">000000</span>
+          <div class="header-right">
+            <button type="button" id="btn-fullscreen" class="fs-btn" aria-label="Toggle Fullscreen">⛶ FULLSCREEN</button>
+            <div class="highscore-badge">
+              <span class="label">BEST SORTIE</span>
+              <span id="menu-highscore" class="value">000000</span>
+            </div>
           </div>
         </header>
 
@@ -317,6 +323,7 @@
         </div>
         <div class="modal-actions">
           <button type="button" id="btn-resume" class="primary-btn">RESUME SORTIE</button>
+          <button type="button" id="btn-pause-fullscreen" class="secondary-btn">⛶ FULLSCREEN</button>
           <button type="button" id="btn-hangar" class="secondary-btn">RETURN TO HANGAR</button>
         </div>
       </div>
@@ -352,17 +359,19 @@
         </div>
       </div>
     </div>
+
+    <div id="fs-toast" class="fs-toast" aria-live="polite"></div>
   </div>
 
   <!-- Zero-build classic script loading for offline file:// compatibility -->
-  <script src="js/math.js?v=9"></script>
-  <script src="js/meshes.js?v=9"></script>
-  <script src="js/renderer.js?v=9"></script>
-  <script src="js/audio.js?v=9"></script>
-  <script src="js/entities.js?v=9"></script>
-  <script src="js/hud.js?v=9"></script>
-  <script src="js/touch.js?v=9"></script>
-  <script src="js/gamepad.js?v=9"></script>
-  <script src="js/game.js?v=9"></script>
+  <script src="js/math.js?v=10"></script>
+  <script src="js/meshes.js?v=10"></script>
+  <script src="js/renderer.js?v=10"></script>
+  <script src="js/audio.js?v=10"></script>
+  <script src="js/entities.js?v=10"></script>
+  <script src="js/hud.js?v=10"></script>
+  <script src="js/touch.js?v=10"></script>
+  <script src="js/gamepad.js?v=10"></script>
+  <script src="js/game.js?v=10"></script>
 </body>
 </html>

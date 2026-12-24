@@ -18,6 +18,7 @@
     this.btnBrk = document.getElementById('touch-btn-brk');
     this.btnPause = document.getElementById('touch-btn-pause');
     this.btnCam = document.getElementById('touch-btn-cam');
+    this.btnFs = document.getElementById('touch-btn-fs');
 
     this.mslMain = this.btnMissile ? this.btnMissile.querySelector('.t-main') : null;
     this.mslSub = document.getElementById('touch-msl-sub');
@@ -144,6 +145,30 @@
     bindTap(this.btnCam, function () {
       if (self.game.mode === 'PLAYING') self.game.toggleCamera();
     });
+
+    // Fullscreen toggle must run inside touchend/click user activation for mobile browsers
+    if (this.btnFs) {
+      var lastFsTrigger = 0;
+      var triggerFs = function (ev) {
+        if (!self.visible) return;
+        var now = Date.now();
+        if (now - lastFsTrigger < 320) return;
+        lastFsTrigger = now;
+        if (ev && ev.cancelable) ev.preventDefault();
+        self.game.toggleFullscreen();
+      };
+      this.btnFs.addEventListener('pointerdown', function (ev) {
+        if (!self.visible) return;
+        ev.preventDefault();
+        self.btnFs.classList.add('pressed');
+      });
+      var clearFs = function () { self.btnFs.classList.remove('pressed'); };
+      this.btnFs.addEventListener('pointerup', clearFs);
+      this.btnFs.addEventListener('pointercancel', clearFs);
+      this.btnFs.addEventListener('pointerleave', clearFs);
+      this.btnFs.addEventListener('touchend', triggerFs, { passive: false });
+      this.btnFs.addEventListener('click', triggerFs);
+    }
   };
 
   TouchControls.prototype._updateStick = function (clientX, clientY) {

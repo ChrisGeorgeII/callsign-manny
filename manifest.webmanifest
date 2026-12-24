@@ -1,0 +1,10 @@
+{
+  "name": "CALLSIGN: MANNY",
+  "short_name": "MANNY",
+  "description": "3D Tactical Jet Combat",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070d14",
+  "theme_color": "#070d14"
+}

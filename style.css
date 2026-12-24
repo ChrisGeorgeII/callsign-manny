@@ -18,9 +18,12 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 html, body {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -135,6 +138,34 @@ h2 {
   font-size: 24px;
   letter-spacing: 3px;
   margin-bottom: 18px;
+  color: #ffffff;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.fs-btn {
+  background: rgba(14, 26, 38, 0.85);
+  border: 1px solid rgba(56, 232, 255, 0.55);
+  color: var(--hud-cyan);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.fs-btn:hover,
+.fs-btn.active {
+  background: rgba(56, 232, 255, 0.2);
+  border-color: var(--hud-cyan);
   color: #ffffff;
 }
 
@@ -587,9 +618,10 @@ h2 {
   visibility: visible;
 }
 
-/* Top Pause & Camera Buttons for touch devices */
+/* Top Pause, Camera & Fullscreen Buttons for touch devices */
 .touch-cam-btn,
-.touch-pause-btn {
+.touch-pause-btn,
+.touch-fs-btn {
   position: absolute;
   top: calc(14px + env(safe-area-inset-top, 0px));
   left: 50%;
@@ -619,10 +651,45 @@ h2 {
   transform: translateX(clamp(76px, 14vw, 155px));
 }
 
+.touch-fs-btn {
+  top: calc(20px + env(safe-area-inset-top, 0px) + clamp(28px, 4.4vw, 36px));
+  transform: translateX(clamp(76px, 14vw, 155px));
+  border-color: rgba(56, 232, 255, 0.72);
+  color: var(--hud-cyan);
+  font-size: 11px;
+}
+
 .touch-cam-btn.pressed,
-.touch-pause-btn.pressed {
+.touch-pause-btn.pressed,
+.touch-fs-btn.pressed,
+.touch-fs-btn.active {
   background: rgba(57, 255, 20, 0.28);
   color: #fff;
+}
+
+.fs-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(12px);
+  max-width: min(92vw, 480px);
+  padding: 9px 14px;
+  background: rgba(6, 16, 26, 0.94);
+  border: 1px solid var(--hud-cyan);
+  color: #e6f7ff;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fs-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* Left Virtual Flight Stick */
@@ -894,6 +961,14 @@ h2 {
   h2 {
     font-size: 16px;
     margin-bottom: 10px;
+  }
+  .header-right {
+    gap: 6px;
+  }
+  .fs-btn {
+    font-size: 9.5px;
+    padding: 4px 8px;
+    letter-spacing: 1px;
   }
   .highscore-badge {
     flex-direction: row;

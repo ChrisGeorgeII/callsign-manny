@@ -330,6 +330,18 @@
     document.getElementById('btn-change-jet').addEventListener('click', function () {
       self.returnToMenu();
     });
+
+    var bindFsBtn = function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', function () {
+          self.toggleFullscreen();
+        });
+      }
+    };
+    bindFsBtn('btn-fullscreen');
+    bindFsBtn('btn-pause-fullscreen');
+    this._updateFullscreenUI();
   };
 
   Game.prototype._bindInput = function () {
@@ -340,6 +352,12 @@
       self.hud.resize();
     };
 
+    var handleFullscreenChange = function () {
+      self._updateFullscreenUI();
+      window.scrollTo(0, 0);
+      handleViewportResize();
+    };
+
     window.addEventListener('resize', handleViewportResize);
     window.addEventListener('orientationchange', function () {
       window.scrollTo(0, 0);
@@ -348,6 +366,10 @@
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleViewportResize);
     }
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange);
 
     this._bindTouchZoomGuards();
 
@@ -432,8 +454,11 @@
   };
 
   Game.prototype._bindTouchZoomGuards = function () {
+    var lastTouchStart = 0;
     var lastTouchEnd = 0;
+    var lastOverlayStartEl = null;
     var lastOverlayTapEl = null;
+    var opts = { passive: false, capture: true };
 
     var preventIfCancelable = function (ev) {
       if (ev.cancelable) ev.preventDefault();
@@ -450,38 +475,55 @@
     };
 
     // Block Safari/WebKit pinch-zoom gestures and double-click zoom everywhere
-    document.addEventListener('gesturestart', preventIfCancelable, { passive: false });
-    document.addEventListener('gesturechange', preventIfCancelable, { passive: false });
-    document.addEventListener('gestureend', preventIfCancelable, { passive: false });
-    document.addEventListener('dblclick', preventIfCancelable, { passive: false });
+    window.addEventListener('gesturestart', preventIfCancelable, opts);
+    window.addEventListener('gesturechange', preventIfCancelable, opts);
+    window.addEventListener('gestureend', preventIfCancelable, opts);
+    window.addEventListener('dblclick', preventIfCancelable, opts);
 
-    // During active gameplay (outside overlays), cancel all default touch gestures
-    // so rapid taps or multi-thumb controls never trigger browser zoom or scroll.
-    // Inside active menus, still block multi-touch pinch while preserving vertical scroll & taps.
-    document.addEventListener('touchstart', function (ev) {
-      if (!isInsideActiveOverlay(ev.target)) {
-        if (ev.cancelable) ev.preventDefault();
-        return;
-      }
-      if (ev.touches && ev.touches.length > 1 && ev.cancelable) {
-        ev.preventDefault();
-      }
-    }, { passive: false });
-
-    document.addEventListener('touchmove', function (ev) {
-      if (!isInsideActiveOverlay(ev.target)) {
-        if (ev.cancelable) ev.preventDefault();
-        return;
-      }
-      if (ev.touches && ev.touches.length > 1 && ev.cancelable) {
-        ev.preventDefault();
-      }
-    }, { passive: false });
-
-    document.addEventListener('touchend', function (ev) {
+    // Intercept at capture phase on window so Safari's double-tap recognizer
+    // (which evaluates at touchstart) is cancelled before it can zoom the page.
+    window.addEventListener('touchstart', function (ev) {
       var now = Date.now();
       if (!isInsideActiveOverlay(ev.target)) {
         if (ev.cancelable) ev.preventDefault();
+        lastTouchStart = now;
+        lastOverlayStartEl = null;
+        return;
+      }
+      if (ev.touches && ev.touches.length > 1) {
+        if (ev.cancelable) ev.preventDefault();
+        lastTouchStart = now;
+        return;
+      }
+
+      var targetEl = getTargetElement(ev.target);
+      var interactive = (targetEl && targetEl.closest)
+        ? targetEl.closest('button, input, label')
+        : null;
+      var isSameButton = !!(interactive && interactive.tagName === 'BUTTON' && interactive === lastOverlayStartEl);
+      if (now - lastTouchStart <= 350 && (!interactive || isSameButton)) {
+        if (ev.cancelable) ev.preventDefault();
+      }
+      lastTouchStart = now;
+      lastOverlayStartEl = interactive;
+    }, opts);
+
+    window.addEventListener('touchmove', function (ev) {
+      if (!isInsideActiveOverlay(ev.target)) {
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (ev.touches && ev.touches.length > 1 && ev.cancelable) {
+        ev.preventDefault();
+      }
+    }, opts);
+
+    window.addEventListener('touchend', function (ev) {
+      var now = Date.now();
+      if (!isInsideActiveOverlay(ev.target)) {
+        var targetEl0 = getTargetElement(ev.target);
+        var isFsTouchBtn = !!(targetEl0 && targetEl0.closest && targetEl0.closest('#touch-btn-fs'));
+        if (!isFsTouchBtn && ev.cancelable) ev.preventDefault();
         lastTouchEnd = now;
         lastOverlayTapEl = null;
         return;
@@ -497,7 +539,110 @@
       }
       lastTouchEnd = now;
       lastOverlayTapEl = interactive;
-    }, { passive: false });
+    }, opts);
+  };
+
+  Game.prototype.isFullscreen = function () {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+  };
+
+  Game.prototype.isStandaloneApp = function () {
+    return !!(
+      window.navigator.standalone ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)
+    );
+  };
+
+  Game.prototype.showToast = function (msg, durationMs) {
+    var el = document.getElementById('fs-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('visible');
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(function () {
+      el.classList.remove('visible');
+    }, durationMs || 3800);
+  };
+
+  Game.prototype._updateFullscreenUI = function () {
+    var active = this.isFullscreen() || this.isStandaloneApp();
+    var menuBtn = document.getElementById('btn-fullscreen');
+    var pauseBtn = document.getElementById('btn-pause-fullscreen');
+    var touchBtn = document.getElementById('touch-btn-fs');
+    var label = this.isFullscreen() ? '⛶ EXIT FS' : (this.isStandaloneApp() ? '⛶ FULLSCREEN ON' : '⛶ FULLSCREEN');
+
+    if (menuBtn) {
+      menuBtn.textContent = label;
+      menuBtn.classList.toggle('active', active);
+    }
+    if (pauseBtn) {
+      pauseBtn.textContent = label;
+    }
+    if (touchBtn) {
+      touchBtn.textContent = this.isFullscreen() ? 'EXIT' : 'FS';
+      touchBtn.classList.toggle('active', active);
+    }
+  };
+
+  Game.prototype.toggleFullscreen = function () {
+    var self = this;
+    var doc = document;
+    var root = doc.documentElement;
+    var req = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+    var exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
+
+    if (this.isFullscreen()) {
+      if (exit) {
+        try {
+          var pExit = exit.call(doc);
+          if (pExit && typeof pExit.catch === 'function') pExit.catch(function () {});
+        } catch (e) {}
+      }
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      return;
+    }
+
+    if (this.isStandaloneApp()) {
+      this.showToast('ALREADY RUNNING IN FULLSCREEN APP MODE', 2600);
+      return;
+    }
+
+    if (req) {
+      try {
+        var res;
+        try {
+          res = req.call(root, { navigationUI: 'hide' });
+        } catch (optErr) {
+          res = req.call(root);
+        }
+        if (res && typeof res.then === 'function') {
+          res.then(function () {
+            if (self.options.touchControls && screen.orientation && screen.orientation.lock) {
+              try {
+                var lockP = screen.orientation.lock('landscape');
+                if (lockP && typeof lockP.catch === 'function') lockP.catch(function () {});
+              } catch (e) {}
+            }
+          }).catch(function () {
+            self.showToast('FULLSCREEN BLOCKED — TAP SHARE → ADD TO HOME SCREEN FOR FULLSCREEN', 4200);
+          });
+        }
+      } catch (e) {
+        this.showToast('FULLSCREEN BLOCKED — TAP SHARE → ADD TO HOME SCREEN FOR FULLSCREEN', 4200);
+      }
+      return;
+    }
+
+    // iPhone Safari / iOS WebKit does not support Element.requestFullscreen() on non-video elements
+    window.scrollTo(0, 1);
+    this.showToast('IPHONE SAFARI BLOCKS BROWSER FULLSCREEN — TAP SHARE → ADD TO HOME SCREEN FOR TRUE FULLSCREEN', 4800);
   };
 
   Game.prototype._showOverlay = function (id) {
