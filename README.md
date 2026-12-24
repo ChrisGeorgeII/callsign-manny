@@ -1,12 +1,12 @@
-# CALLSIGN: MANY
+# CALLSIGN: MANNY
 
 **A zero-dependency, low-poly 3D tactical jet combat game** built with vanilla WebGL and HTML5 Canvas — playable right in the browser on desktop (up to 4K `3840×2160`) and mobile phones.
 
-[![Play Live](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-39ff14?style=for-the-badge)](https://chrisgeorgeii.github.io/callsign-many/)
+[![Play Live](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-39ff14?style=for-the-badge)](https://chrisgeorgeii.github.io/callsign-manny/)
 ![WebGL](https://img.shields.io/badge/WebGL-1.0-38e8ff?style=for-the-badge)
 ![Zero Dependencies](https://img.shields.io/badge/Build-Zero%20Dependencies-ffb000?style=for-the-badge)
 
-> **Play now:** https://chrisgeorgeii.github.io/callsign-many/
+> **Play now:** https://chrisgeorgeii.github.io/callsign-manny/
 
 ---
 
@@ -88,7 +88,7 @@ No Node.js, bundler, or server is required:
 ## Project Structure
 
 ```text
-callsign-many/
+callsign-manny/
 ├── index.html        # Entry point, Hangar/Level/Pause/Debrief UI, touch controller markup
 ├── style.css         # Tactical HUD, 4K scaling, and compact mobile/touch styles
 ├── js/
